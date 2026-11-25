@@ -106,10 +106,15 @@ h1 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-sp
   border-top: 8px solid var(--pc);
 }
 .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.winner h2 { font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: 1; margin: 4px 0 0; color: var(--pc); letter-spacing: -.03em; }
+.winner h2 { font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: 1; margin: 4px 0 0; color: var(--ink); letter-spacing: -.03em; }
 .winner .full { color: var(--muted); font-size: .9rem; }
 .winner .pct { font-family: var(--display); font-weight: 700; font-size: 1.2rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .ranking { display: flex; flex-direction: column; gap: 12px; }
+.rank { display: flex; flex-direction: column; gap: 18px; }
+.region { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: .85rem; }
+.region select { font: inherit; font-weight: 600; font-size: 1rem; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); }
+.pname { display: flex; flex-direction: column; line-height: 1.15; }
+.pname small { font-size: .7rem; font-weight: 500; color: var(--muted); }
 .row { display: grid; grid-template-columns: 112px 1fr 46px; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
 .row .track { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
 .row .track i { display: block; height: 100%; background: var(--pc); border-radius: 6px; width: 0; transition: width .8s cubic-bezier(.2,.8,.2,1); }
@@ -166,41 +171,70 @@ h3 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 
 <script>
 // Posturas: 2 = muy a favor, 1 = a favor, 0 = neutral / ambigua, -1 = en contra, -2 = muy en contra.
 // Basadas en programas electorales y votaciones en el Congreso. Frente Amplio = posturas de Sumar, IU y Más Madrid.
+// Orden de columnas: PSOE, PP, Vox, Frente Amplio, SALF, Podemos, ERC, Junts, PNV, EH Bildu, BNG, CC, PACMA
 const PARTIES = [
-  { id: 'psoe',    name: 'PSOE',    full: 'Partido Socialista Obrero Español', color: '#E1001A' },
-  { id: 'pp',      name: 'PP',      full: 'Partido Popular',                   color: '#1D84CE' },
-  { id: 'vox',     name: 'Vox',     full: 'Vox',                               color: '#5BAE1E' },
-  { id: 'fa',      name: 'Frente Amplio', full: 'Sumar, IU, Más Madrid, Comuns y otros', color: '#C8287A' },
+  { id: 'psoe',    name: 'PSOE',          full: 'Partido Socialista Obrero Español',      color: '#E1001A' },
+  { id: 'pp',      name: 'PP',            full: 'Partido Popular',                        color: '#1D84CE' },
+  { id: 'vox',     name: 'Vox',           full: 'Vox',                                    color: '#5BAE1E' },
+  { id: 'fa',      name: 'Frente Amplio', full: 'Sumar, IU, Más Madrid, Comuns y otros',  color: '#C8287A' },
+  { id: 'salf',    name: 'SALF',          full: 'Se Acabó La Fiesta',                     color: '#8A6A3B' },
+  { id: 'podemos', name: 'Podemos',       full: 'Podemos',                                color: '#7A3B9E' },
+  { id: 'erc',     name: 'ERC',           full: 'Esquerra Republicana de Catalunya',      color: '#F2A400', where: ['Cataluña'] },
+  { id: 'junts',   name: 'Junts',         full: 'Junts per Catalunya',                    color: '#1FB5A8', where: ['Cataluña'] },
+  { id: 'pnv',     name: 'PNV',           full: 'Partido Nacionalista Vasco',             color: '#2E8B3E', where: ['País Vasco'] },
+  { id: 'bildu',   name: 'EH Bildu',      full: 'Euskal Herria Bildu',                    color: '#5DB25D', where: ['País Vasco', 'Navarra'] },
+  { id: 'bng',     name: 'BNG',           full: 'Bloque Nacionalista Galego',             color: '#6FA8DC', where: ['Galicia'] },
+  { id: 'cc',      name: 'CC',            full: 'Coalición Canaria',                      color: '#F0C419', where: ['Canarias'] },
+  { id: 'pacma',   name: 'PACMA',         full: 'Partido Animalista con el Medio Ambiente', color: '#3FA34D' },
 ];
 
+const REGIONS = ['Andalucía', 'Aragón', 'Asturias', 'Baleares', 'Canarias', 'Cantabria', 'Castilla-La Mancha', 'Castilla y León',
+  'Cataluña', 'Ceuta', 'Comunidad Valenciana', 'Extremadura', 'Galicia', 'La Rioja', 'Madrid', 'Melilla', 'Murcia', 'Navarra', 'País Vasco'];
+
 const QUESTIONS = [
-  { t: 'Trabajo',     s: 'Hay que reducir la jornada laboral a 37,5 horas semanales sin bajar el sueldo.', p: [2, -1, -2, 2] },
-  { t: 'Trabajo',     s: 'El salario mínimo debe seguir subiendo hasta alcanzar el 60 % del salario medio.', p: [2, -1, -1, 2] },
-  { t: 'Impuestos',   s: 'Hay que suprimir el impuesto de sucesiones y donaciones en toda España.', p: [-2, 2, 2, -2] },
-  { t: 'Impuestos',   s: 'Las grandes fortunas deben pagar un impuesto especial y permanente.', p: [1, -2, -2, 2] },
-  { t: 'Impuestos',   s: 'Hay que bajar el IRPF aunque eso reduzca la recaudación del Estado.', p: [-1, 2, 2, -2] },
-  { t: 'Vivienda',    s: 'El Estado debe poder limitar el precio del alquiler en las zonas más caras.', p: [1, -2, -2, 2] },
-  { t: 'Vivienda',    s: 'La policía debe poder desalojar una vivienda okupada en menos de 24 horas.', p: [0, 2, 2, -2] },
-  { t: 'Economía',    s: 'Debería crearse una empresa pública de energía que compita con las eléctricas.', p: [0, -2, -2, 2] },
-  { t: 'Economía',    s: 'Hay que reducir el gasto público, el número de ministerios y los organismos oficiales.', p: [-1, 2, 2, -2] },
-  { t: 'Jóvenes',     s: 'Cada joven debería recibir del Estado 20.000 € al cumplir los 18 años para formarse o emprender.', p: [-1, -2, -2, 2] },
-  { t: 'Territorio',  s: 'La amnistía a los encausados por el procés catalán fue una medida acertada.', p: [2, -2, -2, 2] },
-  { t: 'Territorio',  s: 'Cataluña debería poder votar en un referéndum si quiere ser independiente.', p: [-2, -2, -2, 1] },
-  { t: 'Territorio',  s: 'El Estado debería recuperar competencias como la educación y la sanidad que hoy gestionan las comunidades.', p: [-2, -1, 2, -2] },
-  { t: 'Territorio',  s: 'Los partidos que defienden la independencia de una región deberían poder ilegalizarse.', p: [-2, -1, 2, -2] },
-  { t: 'Inmigración', s: 'Hay que regularizar a los inmigrantes que ya viven y trabajan en España sin papeles.', p: [1, 0, -2, 2] },
-  { t: 'Inmigración', s: 'Quien entre en España de forma irregular debe ser expulsado sin excepciones.', p: [-1, 1, 2, -2] },
-  { t: 'Sociedad',    s: 'El aborto libre hasta la semana 14 debe seguir siendo un derecho garantizado.', p: [2, 1, -2, 2] },
-  { t: 'Sociedad',    s: 'Hay que derogar la ley de eutanasia.', p: [-2, 1, 2, -2] },
-  { t: 'Sociedad',    s: 'La ley de violencia de género debería sustituirse por una ley de violencia intrafamiliar.', p: [-2, -1, 2, -2] },
-  { t: 'Sociedad',    s: 'Una persona debe poder cambiar su sexo en el registro civil sin informes médicos.', p: [1, -1, -2, 2] },
-  { t: 'Memoria',     s: 'Hay que derogar la ley de memoria democrática.', p: [-2, 1, 2, -2] },
-  { t: 'Educación',   s: 'Las familias deberían recibir un cheque escolar para elegir colegio, público o concertado.', p: [-1, 2, 2, -2] },
-  { t: 'Energía',     s: 'Hay que cerrar las centrales nucleares según el calendario previsto entre 2027 y 2035.', p: [2, -2, -2, 2] },
-  { t: 'Defensa',     s: 'España debe aumentar su gasto militar hasta al menos el 2 % del PIB.', p: [1, 2, 2, -2] },
-  { t: 'Exterior',    s: 'Reconocer al Estado de Palestina fue una decisión correcta.', p: [2, -1, -2, 2] },
-  { t: 'Cultura',     s: 'Hay que retirar las ayudas públicas y los premios oficiales a la tauromaquia.', p: [0, -2, -2, 2] },
-  { t: 'Instituciones', s: 'Debería celebrarse un referéndum para elegir entre monarquía y república.', p: [-2, -2, -2, 1] },
+  //                                                                                                     PSOE PP VOX FA SALF POD ERC JxC PNV BIL BNG CC PACMA
+  { t: 'Trabajo',     s: 'Hay que reducir la jornada laboral a 37,5 horas semanales sin bajar el sueldo.', p: [2, -1, -2, 2, -1, 2, 2, -2, 1, 2, 2, 0, 1] },
+  { t: 'Trabajo',     s: 'El salario mínimo debe seguir subiendo hasta alcanzar el 60 % del salario medio.', p: [2, -1, -1, 2, -1, 2, 2, -1, 0, 2, 2, 0, 1] },
+  { t: 'Impuestos',   s: 'Hay que suprimir el impuesto de sucesiones y donaciones en toda España.', p: [-2, 2, 2, -2, 2, -2, -2, 0, 0, -2, -2, 1, -1] },
+  { t: 'Impuestos',   s: 'Las grandes fortunas deben pagar un impuesto especial y permanente.', p: [1, -2, -2, 2, -2, 2, 2, -1, 0, 2, 2, -1, 1] },
+  { t: 'Impuestos',   s: 'Hay que bajar el IRPF aunque eso reduzca la recaudación del Estado.', p: [-1, 2, 2, -2, 2, -2, -2, 1, 0, -2, -2, 1, 0] },
+  { t: 'Vivienda',    s: 'El Estado debe poder limitar el precio del alquiler en las zonas más caras.', p: [1, -2, -2, 2, -2, 2, 2, -1, 1, 2, 2, -1, 1] },
+  { t: 'Vivienda',    s: 'La policía debe poder desalojar una vivienda okupada en menos de 24 horas.', p: [0, 2, 2, -2, 2, -2, -1, 2, 1, -2, -2, 2, -1] },
+  { t: 'Vivienda',    s: 'El Estado debe construir vivienda pública de alquiler a gran escala, aunque haya que endeudarse.', p: [2, 0, -1, 2, -1, 2, 2, 0, 1, 2, 2, 1, 1] },
+  { t: 'Vivienda',    s: 'Los pisos turísticos deberían prohibirse en las zonas donde falta vivienda.', p: [1, -1, -2, 2, -1, 2, 2, 0, 1, 2, 2, 1, 1] },
+  { t: 'Economía',    s: 'Debería crearse una empresa pública de energía que compita con las eléctricas.', p: [0, -2, -2, 2, -2, 2, 1, -1, -1, 2, 2, -1, 1] },
+  { t: 'Economía',    s: 'Hay que reducir el gasto público, el número de ministerios y los organismos oficiales.', p: [-1, 2, 2, -2, 2, -2, -1, 1, 0, -2, -2, 1, 0] },
+  { t: 'Economía',    s: 'Hay que recortar mucho las subvenciones a partidos, sindicatos y patronales.', p: [-2, 0, 2, -2, 2, -1, -1, -1, -1, -2, -2, -1, 0] },
+  { t: 'Jóvenes',     s: 'Cada joven debería recibir del Estado 20.000 € al cumplir los 18 años para formarse o emprender.', p: [-1, -2, -2, 2, -2, 0, 0, -1, -1, 0, 0, -1, 0] },
+  { t: 'Sanidad',     s: 'La sanidad pública no debería derivar pacientes a clínicas privadas.', p: [1, -2, -1, 2, -1, 2, 1, -1, -1, 2, 2, -1, 1] },
+  { t: 'Territorio',  s: 'La amnistía a los encausados por el procés catalán fue una medida acertada.', p: [2, -2, -2, 2, -2, 1, 2, 2, 1, 2, 2, -1, 0] },
+  { t: 'Territorio',  s: 'Cataluña debería poder votar en un referéndum si quiere ser independiente.', p: [-2, -2, -2, 1, -2, 2, 2, 2, 1, 2, 2, -2, 0] },
+  { t: 'Territorio',  s: 'El Estado debería recuperar competencias como la educación y la sanidad que hoy gestionan las comunidades.', p: [-2, -1, 2, -2, 2, -2, -2, -2, -2, -2, -2, -2, 0] },
+  { t: 'Territorio',  s: 'Los partidos que defienden la independencia de una región deberían poder ilegalizarse.', p: [-2, -1, 2, -2, 1, -2, -2, -2, -2, -2, -2, -2, -2] },
+  { t: 'Territorio',  s: 'Cada comunidad debería recaudar todos sus impuestos, como ya hacen el País Vasco y Navarra.', p: [0, -2, -2, 1, -2, 0, 2, 2, 2, 2, 2, 1, 0] },
+  { t: 'Territorio',  s: 'Hay que suprimir las diputaciones provinciales.', p: [-1, -2, 0, 1, 2, 2, 2, 1, -2, 0, 2, 0, 0] },
+  { t: 'Lenguas',     s: 'El catalán, el euskera y el gallego deben ser la lengua principal en las escuelas de sus comunidades.', p: [1, -2, -2, 1, -2, 1, 2, 2, 2, 2, 2, 0, 0] },
+  { t: 'Lenguas',     s: 'El catalán, el euskera y el gallego deberían ser idiomas oficiales de la Unión Europea.', p: [2, -1, -2, 2, -2, 2, 2, 2, 2, 2, 2, 0, 1] },
+  { t: 'Inmigración', s: 'Hay que regularizar a los inmigrantes que ya viven y trabajan en España sin papeles.', p: [1, 0, -2, 2, -2, 2, 1, -1, 1, 2, 2, 0, 1] },
+  { t: 'Inmigración', s: 'Quien entre en España de forma irregular debe ser expulsado sin excepciones.', p: [-1, 1, 2, -2, 2, -2, -2, 0, -1, -2, -2, 0, -1] },
+  { t: 'Inmigración', s: 'Todas las comunidades deben estar obligadas a acoger, por reparto, a los menores migrantes que llegan solos.', p: [2, -1, -2, 2, -2, 2, 0, -2, 1, 1, 1, 2, 1] },
+  { t: 'Inmigración', s: 'Cataluña debería tener todas las competencias en inmigración.', p: [1, -2, -2, 0, -2, -2, 1, 2, 1, 1, 1, 1, 0] },
+  { t: 'Seguridad',   s: 'Hay que construir una macrocárcel de máxima seguridad para los delincuentes más peligrosos, como la de El Salvador.', p: [-2, -1, 1, -2, 2, -2, -2, -1, -2, -2, -2, -1, -2] },
+  { t: 'Seguridad',   s: 'Hay que endurecer las penas para los delincuentes que reinciden una y otra vez.', p: [1, 2, 2, -1, 2, -2, -1, 2, 1, -2, -1, 1, 0] },
+  { t: 'Sociedad',    s: 'El aborto libre hasta la semana 14 debe seguir siendo un derecho garantizado.', p: [2, 1, -2, 2, 0, 2, 2, 1, 1, 2, 2, 1, 1] },
+  { t: 'Sociedad',    s: 'Hay que derogar la ley de eutanasia.', p: [-2, 1, 2, -2, 0, -2, -2, -2, -2, -2, -2, -2, -2] },
+  { t: 'Sociedad',    s: 'La ley de violencia de género debería sustituirse por una ley de violencia intrafamiliar.', p: [-2, -1, 2, -2, 2, -2, -2, -2, -2, -2, -2, -1, -2] },
+  { t: 'Sociedad',    s: 'Una persona debe poder cambiar su sexo en el registro civil sin informes médicos.', p: [1, -1, -2, 2, -2, 2, 2, 0, 1, 2, 2, 0, 1] },
+  { t: 'Sociedad',    s: 'Hay que prohibir el burka y el niqab en los espacios públicos.', p: [-1, 1, 2, -2, 2, -2, -1, 1, -1, -2, -2, 0, -1] },
+  { t: 'Memoria',     s: 'Hay que derogar la ley de memoria democrática.', p: [-2, 1, 2, -2, 2, -2, -2, -2, -2, -2, -2, -1, -1] },
+  { t: 'Educación',   s: 'Las familias deberían recibir un cheque escolar para elegir colegio, público o concertado.', p: [-1, 2, 2, -2, 1, -2, -2, 1, 1, -2, -2, 0, -1] },
+  { t: 'Energía',     s: 'Hay que cerrar las centrales nucleares según el calendario previsto entre 2027 y 2035.', p: [2, -2, -2, 2, -2, 2, 1, -1, 0, 2, 2, 0, 2] },
+  { t: 'Campo',       s: 'Hay que prohibir las macrogranjas.', p: [-1, -2, -2, 2, -1, 2, 1, -1, -1, 1, 1, 0, 2] },
+  { t: 'Animales',    s: 'Hay que prohibir la caza deportiva.', p: [-2, -2, -2, 0, -2, 1, 0, -1, -2, -1, -1, -1, 2] },
+  { t: 'Cultura',     s: 'Hay que retirar las ayudas públicas y los premios oficiales a la tauromaquia.', p: [0, -2, -2, 2, -2, 2, 2, 2, 0, 1, 2, 2, 2] },
+  { t: 'Defensa',     s: 'España debe aumentar su gasto militar hasta al menos el 2 % del PIB.', p: [1, 2, 2, -2, 1, -2, -1, 0, 1, -2, -2, 1, -2] },
+  { t: 'Exterior',    s: 'Reconocer al Estado de Palestina fue una decisión correcta.', p: [2, -1, -2, 2, -2, 2, 2, 1, 2, 2, 2, 1, 1] },
+  { t: 'Instituciones', s: 'Debería celebrarse un referéndum para elegir entre monarquía y república.', p: [-2, -2, -2, 1, -1, 2, 2, 2, 0, 2, 2, -2, 0] },
 ];
 
 const $ = id => document.getElementById(id);
@@ -306,13 +340,50 @@ function undo() {
   renderStack();
 }
 
+let region = '';
+try { region = localStorage.getItem('region') || ''; } catch (e) {}
+
+// Partidos que se votan en la comunidad elegida ('' = todos)
+const inRegion = p => !region || !p.where || p.where.includes(region);
+
 function scores() {
   const answered = answers.filter(a => a.v !== 0);
   return PARTIES.map((p, pi) => {
     // Coincidencia por pregunta: 1 si la postura del partido es máxima en tu sentido, 0 si es la contraria
     const sum = answered.reduce((acc, a) => acc + (a.v * QUESTIONS[a.q].p[pi] + 2) / 4, 0);
     return { ...p, pi, pct: answered.length ? Math.round(sum / answered.length * 100) : 0 };
-  }).sort((a, b) => b.pct - a.pct);
+  }).filter(inRegion).sort((a, b) => b.pct - a.pct);
+}
+
+function renderRanking() {
+  const sc = scores();
+  const top = sc[0];
+  const tie = sc.filter(s => s.pct === top.pct);
+  $('rank').innerHTML = `
+    <div class="winner" style="--pc:${top.color}">
+      <span class="eyebrow">${tie.length > 1 ? 'Empate. Coincides sobre todo con' : 'Coincides sobre todo con'}</span>
+      <h2>${tie.map(t => t.name).join(' · ')}</h2>
+      <span class="full">${tie.map(t => t.full).join(' · ')}</span>
+      <span class="pct">${top.pct} % de coincidencia</span>
+    </div>
+    <div class="ranking">${sc.map(s => `
+      <div class="row" style="--pc:${s.color}"><span class="pname">${s.name}${s.where ? `<small>Solo ${s.where.join(' y ')}</small>` : ''}</span><span class="track"><i data-w="${s.pct}"></i></span><span class="v">${s.pct} %</span></div>`).join('')}
+    </div>`;
+  $('answers').innerHTML = answers.map(a => {
+    const q = QUESTIONS[a.q];
+    const you = a.v === 1 ? ['De acuerdo', 'var(--yes)'] : a.v === -1 ? ['En desacuerdo', 'var(--no)'] : ['Me da igual', 'var(--skip)'];
+    return `<div class="ans"><span class="you" style="color:${you[1]}">Tú: ${you[0]}</span><p>${q.s}</p>
+      <div class="chips">${PARTIES.map((p, pi) => {
+        if (!inRegion(p)) return '';
+        const v = q.p[pi];
+        const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+        const mark = v > 0 ? '✓' : v < 0 ? '✕' : '~';
+        return `<span class="chip ${cls}">${mark} ${p.name}</span>`;
+      }).join('')}</div></div>`;
+  }).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $('rank').querySelectorAll('.track i').forEach(i => i.style.width = i.dataset.w + '%');
+  }));
 }
 
 function showResults() {
@@ -327,39 +398,29 @@ function showResults() {
     res.innerHTML = `<div class="empty"><p>Has pasado todas las papeletas, así que no hay con qué comparar.</p></div>
       <button class="cta" type="button" id="again">Empezar de nuevo</button>`;
   } else {
-    const sc = scores();
-    const top = sc[0];
-    const tie = sc.filter(s => s.pct === top.pct);
     res.innerHTML = `
-      <div class="winner" style="--pc:${top.color}">
-        <span class="eyebrow">${tie.length > 1 ? 'Empate. Coincides sobre todo con' : 'Coincides sobre todo con'}</span>
-        <h2>${tie.map(t => t.name).join(' · ')}</h2>
-        <span class="full">${tie.map(t => t.full).join(' · ')}</span>
-        <span class="pct">${top.pct} % de coincidencia</span>
-      </div>
-      <div class="ranking">${sc.map(s => `
-        <div class="row" style="--pc:${s.color}"><span>${s.name}</span><span class="track"><i data-w="${s.pct}"></i></span><span class="v">${s.pct} %</span></div>`).join('')}
-      </div>
+      <label class="region" for="region">¿Dónde votas?
+        <select id="region">
+          <option value="">Toda España (todos los partidos)</option>
+          ${REGIONS.map(r => `<option value="${r}"${r === region ? ' selected' : ''}>${r}</option>`).join('')}
+        </select>
+      </label>
+      <div id="rank" class="rank"></div>
       <p class="note">Calculado sobre ${answeredCount} de ${answers.length} respuestas (las de «me da igual» no cuentan). Es orientativo: las posturas se han resumido a partir de los programas y de lo votado en el Congreso. Para Frente Amplio se usan las de Sumar, IU y Más Madrid. Antes de votar, lee los programas. App independiente, sin relación con ningún partido ni organismo oficial. No guarda ni envía tus respuestas.</p>
       <button class="cta" type="button" id="again">Repetir el test</button>
       <h3>Qué piensa cada partido</h3>
-      <div class="answers">${answers.map(a => {
-        const q = QUESTIONS[a.q];
-        const you = a.v === 1 ? ['De acuerdo', 'var(--yes)'] : a.v === -1 ? ['En desacuerdo', 'var(--no)'] : ['Me da igual', 'var(--skip)'];
-        return `<div class="ans"><span class="you" style="color:${you[1]}">Tú: ${you[0]}</span><p>${q.s}</p>
-          <div class="chips">${PARTIES.map((p, pi) => {
-            const v = q.p[pi];
-            const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-            const mark = v > 0 ? '✓' : v < 0 ? '✕' : '~';
-            return `<span class="chip ${cls}">${mark} ${p.name}</span>`;
-          }).join('')}</div></div>`;
-      }).join('')}</div>`;
+      <div class="answers" id="answers"></div>`;
   }
   $('app').appendChild(res);
   $('again').addEventListener('click', start);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    res.querySelectorAll('.track i').forEach(i => i.style.width = i.dataset.w + '%');
-  }));
+  if (answeredCount) {
+    $('region').addEventListener('change', e => {
+      region = e.target.value;
+      try { localStorage.setItem('region', region); } catch (err) {}
+      renderRanking();
+    });
+    renderRanking();
+  }
 }
 
 $('yes').addEventListener('click', () => decide(1));
