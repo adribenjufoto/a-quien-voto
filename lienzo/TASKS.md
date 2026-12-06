@@ -1,0 +1,38 @@
+# Tareas
+
+Leyenda: ✅ hecho y probado · 🟡 hecho, prueba manual pendiente en hardware real · ⬜ pendiente
+
+## Criterios de aceptación v0.1
+| Criterio | Estado | Verificación |
+| --- | --- | --- |
+| Abrir la aplicación en el ordenador | ✅ | `.deb` compilado y arrancado (Xvfb); modo navegador con `npm run dev` |
+| Crear proyectos y tableros | ✅ | E2E pasos 1, 6, 8 |
+| Añadir notas, imágenes, enlaces y tareas | ✅ | E2E pasos 2–3; imágenes/enlaces vía pegar/soltar/selector |
+| Mover y organizar libremente | ✅ | E2E pasos 5, 6b (columnas) |
+| Conectar ideas con flechas | ✅ | E2E paso 4 |
+| Crear subtableros | ✅ | E2E pasos 6, 8 |
+| Plantillas de YouTube | ✅ | E2E paso 9; `tests/templates.test.ts` valida las 12 |
+| Cerrar y recuperar todos los datos | ✅ | E2E paso 7 (recarga); escritorio: SQLite en disco verificado |
+| Trabajar sin conexión | ✅ | Sin dependencias de red; fuentes locales; YouTube degrada a "sin conexión" |
+| Exportar y restaurar proyectos | ✅ | E2E pasos 15–16; `tests/archive.test.ts`; copia automática verificada en escritorio |
+
+## Hecho
+- ✅ Capa de datos SQLite con migraciones, repo, búsqueda (`src/db`)
+- ✅ Historial (deshacer/rehacer), gestos, autosave con reintento (`src/store/boardStore.ts`)
+- ✅ Lienzo, interacciones, columnas, conexiones, minimapa, atajos (`src/canvas`)
+- ✅ Barra lateral con árbol, arrastrar para mover, menús contextuales
+- ✅ Inicio, carpetas, archivo, papelera
+- ✅ Estudio YouTube (pipeline + calendario) y ficha de vídeo
+- ✅ Exportar/importar/backups/restaurar
+- ✅ Tauri: SQLite nativo, archivos en `$APPDATA`, CSP, iconos, `.deb`
+- 🟡 Instaladores Windows/macOS/AppImage: configurados (`targets: all`), deben generarse en cada sistema (`npm run desktop:build`)
+- 🟡 Arrastrar archivos desde el escritorio en la app nativa (`dragDropEnabled: false` para usar el drop HTML5) — probado en navegador
+
+## Pendiente inmediato
+- ⬜ Previsualización de enlaces (metadatos) — ver ROADMAP v0.2
+- ⬜ Limpieza de archivos huérfanos
+- ⬜ Altura redimensionable
+- ⬜ Plantillas personales
+
+## Notas de rendimiento
+Tablero sintético de 2000 elementos: inserción 20 ms, trabajo JS por paso de desplazamiento < 1 ms (Chromium sin GPU limitado por pintado). Reproducible con un script Playwright usando `window.__lienzo` (solo en desarrollo).

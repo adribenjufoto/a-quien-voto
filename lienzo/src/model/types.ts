@@ -1,0 +1,156 @@
+// Core domain model. Everything persisted lives here.
+
+export type BoardKind = 'board' | 'folder'
+
+export interface Viewport {
+  x: number // screen offset of world origin (px)
+  y: number
+  zoom: number
+}
+
+export interface Board {
+  id: string
+  parentId: string | null
+  kind: BoardKind
+  title: string
+  color: string | null
+  icon: string | null
+  favorite: boolean
+  archived: boolean
+  trashedAt: number | null
+  createdAt: number
+  updatedAt: number
+  openedAt: number | null
+  sort: number
+  viewport: Viewport | null
+}
+
+export type ElementType =
+  | 'note'
+  | 'todo'
+  | 'image'
+  | 'video'
+  | 'link'
+  | 'youtube'
+  | 'file'
+  | 'column'
+  | 'board'
+  | 'heading'
+  | 'divider'
+  | 'code'
+  | 'swatch'
+  | 'videoProject'
+
+export const VIDEO_STATUSES = [
+  'idea',
+  'research',
+  'script',
+  'recording',
+  'editing',
+  'thumbnail',
+  'scheduled',
+  'published',
+] as const
+export type VideoStatus = (typeof VIDEO_STATUSES)[number]
+
+export interface TodoItem {
+  id: string
+  text: string
+  done: boolean
+}
+
+export interface LinkRef {
+  id: string
+  url: string
+  label: string
+}
+
+/** Per-type payloads. Kept loose (Record) at the storage layer, typed here for UI. */
+export interface ElementDataMap {
+  note: { html: string }
+  todo: { title: string; items: TodoItem[] }
+  image: { assetId: string; caption: string; naturalW?: number; naturalH?: number }
+  video: { assetId: string; caption: string }
+  link: { url: string; title: string; description: string }
+  youtube: { url: string; videoId: string; title: string; notes: string }
+  file: { assetId: string; name: string; size: number; mime: string }
+  column: { title: string; collapsed: boolean }
+  board: { boardId: string }
+  heading: { text: string; level: 1 | 2 | 3 }
+  divider: { label: string }
+  code: { code: string; language: string }
+  swatch: { hex: string; name: string }
+  videoProject: {
+    title: string
+    status: VideoStatus
+    altTitles: string[]
+    hooks: string[]
+    notes: string
+    publishDate: string | null // ISO yyyy-mm-dd
+    thumbnailAssetId: string | null
+    links: LinkRef[]
+    tasks: TodoItem[]
+    boardId: string | null // optional linked workspace board
+  }
+}
+
+export interface BoardElement<T extends ElementType = ElementType> {
+  id: string
+  boardId: string
+  type: T
+  x: number
+  y: number
+  w: number
+  h: number | null // null = auto height (content driven)
+  z: number
+  parentId: string | null // column that contains this element
+  order: number // order within column
+  color: string | null // accent / label colour
+  groupId: string | null
+  locked: boolean
+  data: ElementDataMap[T]
+  createdAt: number
+  updatedAt: number
+}
+
+export type AnyElement = BoardElement<ElementType>
+
+export type ArrowHead = 'none' | 'arrow'
+
+export interface Endpoint {
+  elementId: string | null
+  x: number // used when elementId is null (free end)
+  y: number
+}
+
+export interface Connection {
+  id: string
+  boardId: string
+  from: Endpoint
+  to: Endpoint
+  label: string
+  color: string | null
+  curve: number // perpendicular bend offset in world px
+  headStart: ArrowHead
+  headEnd: ArrowHead
+  dashed: boolean
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SearchHit {
+  kind: 'board' | 'element'
+  id: string
+  boardId: string
+  title: string
+  snippet: string
+  type?: ElementType
+}
+
+export interface AssetMeta {
+  id: string
+  name: string
+  mime: string
+  size: number
+  createdAt: number
+}
