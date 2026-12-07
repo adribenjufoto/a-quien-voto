@@ -4,6 +4,9 @@
 
 > Identidad visual de catálogo de taller: papel gris piedra, tinta y paneles casi negros, tonos de madera (arce y roble), grotesca compacta para titulares (Inter Tight), wordmark extendido (Archivo), esquinas rectas, filetes finos e índices entre corchetes `[06]`. Inspirada en el proyecto «Severn» (Behance), el estilo suizo y el dibujo técnico de planta y alzado.
 
+
+**Descargar la última versión:** https://github.com/adribenjufoto/a-quien-voto/releases/latest — Mac: [Lienzo-mac.dmg](https://github.com/adribenjufoto/a-quien-voto/releases/latest/download/Lienzo-mac.dmg) · Windows: [Lienzo-windows.exe](https://github.com/adribenjufoto/a-quien-voto/releases/latest/download/Lienzo-windows.exe) · Linux: [Lienzo-linux.AppImage](https://github.com/adribenjufoto/a-quien-voto/releases/latest/download/Lienzo-linux.AppImage)
+
 ## Qué puedes hacer
 
 - **Lienzo infinito**: zoom fluido (Ctrl/⌘ + rueda o pellizco), desplazamiento libre (rueda, espacio + arrastrar, botón central), selección múltiple por área, arrastrar y soltar, alineación inteligente con guías, agrupar, bloquear, traer al frente/enviar al fondo, alinear y distribuir, minimapa, deshacer/rehacer ilimitado por tablero.

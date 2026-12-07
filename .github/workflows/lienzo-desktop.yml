@@ -1,13 +1,19 @@
 name: Lienzo — app de escritorio
 
 # Compila los instaladores de Lienzo para macOS, Windows y Linux.
-# Descarga: pestaña Actions → última ejecución → sección "Artifacts".
+# Descarga permanente de la última versión (release «lienzo-latest»):
+#   https://github.com/adribenjufoto/a-quien-voto/releases/latest
+#   https://github.com/adribenjufoto/a-quien-voto/releases/latest/download/Lienzo-mac.dmg
 on:
   push:
     paths:
       - 'lienzo/**'
       - '.github/workflows/lienzo-desktop.yml'
   workflow_dispatch:
+
+concurrency:
+  group: lienzo-desktop-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -54,3 +60,39 @@ jobs:
           name: ${{ matrix.name }}
           path: ${{ matrix.bundle }}
           if-no-files-found: error
+
+  publish:
+    # Sube los instaladores con nombres fijos a la release «lienzo-latest» para que el
+    # enlace de descarga sea siempre el mismo.
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publicar en la release «lienzo-latest»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          V=$(node -p "require('./lienzo/package.json').version")
+          mkdir out
+          cp_one() { f=$(ls $1 2>/dev/null | head -1); [ -n "$f" ] && cp "$f" "out/$2" || echo "falta $1"; }
+          cp_one 'dist/lienzo-macos/*.dmg' Lienzo-mac.dmg
+          cp_one 'dist/lienzo-windows/*.exe' Lienzo-windows.exe
+          cp_one 'dist/lienzo-linux/*.AppImage' Lienzo-linux.AppImage
+          cp_one 'dist/lienzo-linux/*.deb' Lienzo-linux.deb
+          [ -n "$(ls out)" ] || { echo "No hay instaladores"; exit 1; }
+          git tag -f lienzo-latest
+          git push -f origin refs/tags/lienzo-latest
+          NOTES="Lienzo $V — compilado desde ${GITHUB_SHA::7}. Mac: Lienzo-mac.dmg · Windows: Lienzo-windows.exe · Linux: Lienzo-linux.AppImage / .deb"
+          if gh release view lienzo-latest >/dev/null 2>&1; then
+            gh release edit lienzo-latest --title "Lienzo $V" --notes "$NOTES" --latest
+          else
+            gh release create lienzo-latest --title "Lienzo $V" --notes "$NOTES" --latest
+          fi
+          gh release upload lienzo-latest out/* --clobber

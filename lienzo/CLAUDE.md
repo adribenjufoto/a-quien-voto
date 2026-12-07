@@ -14,6 +14,8 @@ npm run desktop:dev    # ventana Tauri
 npm run desktop:build  # instaladores en src-tauri/target/release/bundle/
 ```
 
+Descarga de la última app compilada: https://github.com/adribenjufoto/a-quien-voto/releases/latest (lo publica `.github/workflows/lienzo-desktop.yml`).
+
 Antes de dar algo por terminado: `npm run typecheck && npm test` y, si tocaste UI o interacción, `npm run e2e`.
 
 ## Reglas del proyecto
