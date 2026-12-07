@@ -35,7 +35,7 @@ Antes de dar algo por terminado: `npm run typecheck && npm test` y, si tocaste U
 - Lienzo: `src/canvas/Canvas.tsx` (pan, zoom, culling, drop), `interactions.ts` (arrastre/columnas/conectar/marco), `layout.ts` (geometría de columnas — debe coincidir con `ColumnCard`).
 - Estado: `src/store/boardStore.ts` (historial/autosave), `appStore.ts` (tableros, navegación, export/backup).
 - Datos: `src/db/repo.ts`, `archive.ts`, `platform.ts`.
-- Proyectos de vídeo: tablero raíz con `role: 'video'` y subtableros con `role: 'video:<sección>'` (`youtube/project.ts`, `components/ProjectBar.tsx`). Guion: `components/ScriptView.tsx`. Mosaico: columna con `layout: 'masonry'` (`layout.ts`). Series: carpeta con `role: 'series'` dentro de «Vídeos»; un vídeo pertenece a la serie que contiene su tablero raíz (`seriesOf`). Prioridad y orden: `videoProject.data.priority/order`.
+- Proyectos de vídeo: tablero raíz con `role: 'video'` y subtableros con `role: 'video:<sección>'` (`youtube/project.ts`, `components/ProjectBar.tsx`). Guion: `components/ScriptView.tsx`. Documento largo: `components/DocView.tsx` (se abre con `pageOpen`, igual que el guion). Mosaico: columna con `layout: 'masonry'` (`layout.ts`). Series: carpeta con `role: 'series'` dentro de «Vídeos»; un vídeo pertenece a la serie que contiene su tablero raíz (`seriesOf`). Prioridad y orden: `videoProject.data.priority/order`.
 - YouTube: `canvas/elements/VideoProjectCard.tsx`, `components/ProjectDrawer.tsx`, `components/Studio.tsx`, `templates/youtube.ts`.
 
 Consulta `ARCHITECTURE.md` para el porqué de cada decisión y `TASKS.md`/`ROADMAP.md` para lo pendiente. Actualiza `CHANGELOG.md` y `TASKS.md` al terminar cada bloque de trabajo.

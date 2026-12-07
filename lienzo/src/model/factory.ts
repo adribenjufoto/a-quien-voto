@@ -29,6 +29,7 @@ export const DEFAULT_WIDTH: Record<ElementType, number> = {
   swatch: 150,
   videoProject: 300,
   script: 320,
+  doc: 320,
 }
 
 export const defaultData = <T extends ElementType>(type: T): ElementDataMap[T] => {
@@ -59,6 +60,7 @@ export const defaultData = <T extends ElementType>(type: T): ElementDataMap[T] =
       boardId: null,
     },
     script: { draft: '', sections: defaultScriptSections() },
+    doc: { title: '', html: '' },
   }
   return structuredClone(d[type])
 }
@@ -161,4 +163,5 @@ export const TYPE_LABEL: Record<ElementType, string> = {
   swatch: 'Color',
   videoProject: 'Proyecto de vídeo',
   script: 'Guion',
+  doc: 'Documento',
 }

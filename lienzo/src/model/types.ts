@@ -47,6 +47,7 @@ export type ElementType =
   | 'swatch'
   | 'videoProject'
   | 'script'
+  | 'doc'
 
 export const VIDEO_STATUSES = [
   'idea',
@@ -103,6 +104,8 @@ export interface ElementDataMap {
     /** Manual position in the Studio's project list (lower first). */
     order?: number
   }
+  /** Long-form document (Google Docs-like); the card shows its beginning, it opens full-page. */
+  doc: { title: string; html: string }
   /** Long-form script: a free draft ("blank page") plus an ordered structure of sections. */
   script: {
     draft: string // html

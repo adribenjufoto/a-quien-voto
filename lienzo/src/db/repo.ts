@@ -42,6 +42,10 @@ export const elementSearchText = (el: AnyElement): string => {
       const t = el.data as { title: string; items: { text: string }[] }
       return [t.title, ...t.items.map((i) => i.text)].join('\n')
     }
+    case 'doc': {
+      const d = el.data as { title: string; html: string }
+      return [d.title, htmlToText(d.html)].join('\n')
+    }
     case 'script': {
       const s = el.data as { draft: string; sections: { title: string; html: string }[] }
       return [htmlToText(s.draft), ...s.sections.flatMap((x) => [x.title, htmlToText(x.html)])].join('\n')

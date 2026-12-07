@@ -14,7 +14,7 @@ const seen = new Set<string>()
 export const activate = (el: AnyElement) => {
   if (el.type === 'board') return void useApp.getState().openBoard((el.data as { boardId: string }).boardId)
   if (el.type === 'videoProject') return useApp.setState({ projectDrawer: { elementId: el.id, boardId: el.boardId } })
-  if (el.type === 'script') return useApp.setState({ scriptOpen: el.id })
+  if (el.type === 'script' || el.type === 'doc') return useApp.setState({ pageOpen: el.id })
   if (EDITABLE.has(el.type) && !el.locked) useBoard.getState().setEditing(el.id)
 }
 

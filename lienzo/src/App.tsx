@@ -10,6 +10,7 @@ import { StudioView } from './components/Studio'
 import { ProjectDrawer } from './components/ProjectDrawer'
 import { ProjectBar } from './components/ProjectBar'
 import { ScriptView } from './components/ScriptView'
+import { DocView } from './components/DocView'
 import { SearchDialog, SettingsDialog, ShortcutsDialog, TemplatesDialog } from './components/Dialogs'
 import { ContextMenuHost } from './components/ContextMenu'
 import { isTyping } from './canvas/shortcuts'
@@ -62,9 +63,10 @@ function useGlobalShortcuts() {
 function BoardScreen({ id }: { id: string }) {
   const role = useApp((s) => s.boards[id]?.role)
   const canvasMode = useApp((s) => !!s.canvasMode[id])
-  const scriptOpen = useApp((s) => s.scriptOpen)
+  const pageOpen = useApp((s) => s.pageOpen)
   const docId = useBoard((s) => (role === 'video:script' && !canvasMode ? Object.values(s.elements).find((e) => e.type === 'script')?.id : undefined))
-  const overlay = scriptOpen && scriptOpen !== docId ? scriptOpen : null
+  const overlay = pageOpen && pageOpen !== docId ? pageOpen : null
+  const overlayType = useBoard((s) => (overlay ? s.elements[overlay]?.type : undefined))
   return (
     <div className="flex h-full flex-col">
       <ProjectBar boardId={id} />
@@ -72,7 +74,11 @@ function BoardScreen({ id }: { id: string }) {
         {docId ? <ScriptView elementId={docId} asPage /> : <Canvas key={id} />}
         {overlay && (
           <div className="fade-in absolute inset-0 z-30">
-            <ScriptView elementId={overlay} onClose={() => useApp.setState({ scriptOpen: null })} />
+            {overlayType === 'doc' ? (
+              <DocView elementId={overlay} onClose={() => useApp.setState({ pageOpen: null })} />
+            ) : (
+              <ScriptView elementId={overlay} onClose={() => useApp.setState({ pageOpen: null })} />
+            )}
           </div>
         )}
       </div>

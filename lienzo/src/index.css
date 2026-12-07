@@ -372,6 +372,24 @@ body {
 .rt-doc h2 {
   font-size: 24px;
 }
+/* long documents: real headings (not the "(label)" style of notes) */
+.rt-doc h1,
+.rt-doc h2 {
+  margin-top: 1.4em;
+}
+.rt-doc h3 {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 1.2em;
+}
+.rt-doc h3::before,
+.rt-doc h3::after {
+  content: none;
+}
+.rt-doc > :first-child {
+  margin-top: 0;
+}
 .rt-guide {
   font-size: 14.5px;
   line-height: 1.55;

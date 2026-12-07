@@ -48,7 +48,7 @@ interface State {
   templateTarget: { parentId: string | null; x?: number; y?: number; templateId?: string } | null
   projectDrawer: { elementId: string; boardId: string } | null
   /** Script element shown as a full document over the canvas (scripts on ordinary boards). */
-  scriptOpen: string | null
+  pageOpen: string | null
   /** Boards with a document role (e.g. a project's script) shown as a canvas instead. */
   canvasMode: Record<string, boolean>
   toasts: Toast[]
@@ -188,7 +188,7 @@ export const useApp = create<State & Actions>()((set, get) => {
     dialog: null,
     templateTarget: null,
     projectDrawer: null,
-    scriptOpen: null,
+    pageOpen: null,
     canvasMode: {},
     toasts: [],
     expanded: {},
@@ -265,7 +265,7 @@ export const useApp = create<State & Actions>()((set, get) => {
         get().saveViewport(prev.id, vp)
         await useBoard.getState().unload()
       }
-      set({ view: v, projectDrawer: null, scriptOpen: null })
+      set({ view: v, projectDrawer: null, pageOpen: null })
       void get().repo?.setSetting('lastView', v)
       if (v.kind === 'board') {
         const b = get().boards[v.id]

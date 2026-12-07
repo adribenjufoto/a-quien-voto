@@ -1,6 +1,6 @@
 [package]
 name = "lienzo"
-version = "0.3.1"
+version = "0.4.0"
 description = "Lienzo: tablero visual local para ideas, proyectos y vídeos"
 authors = ["Lienzo"]
 license = "MIT"

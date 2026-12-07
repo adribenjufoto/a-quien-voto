@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] — 2026-12-07
+
+### Añadido
+- **Documento** (tecla `D` o barra de herramientas): una tarjeta que muestra el título y el inicio del texto; al abrirla es una página completa tipo Google Docs/Word con barra de formato, título grande, contador de palabras, tiempo de lectura e **índice** lateral generado con los títulos (para capítulos de un libro o de una serie). Se busca con la búsqueda global.
+- La sección **Idea** de los proyectos nuevos empieza con un documento **Resumen** antes de «La idea en una frase», «Para quién es», etc.
+
+### Cambiado
+- En documentos y en la hoja en blanco del guion, el tercer nivel de título es un subtítulo normal (ya no una etiqueta entre paréntesis).
+
 ## [0.3.1] — 2026-12-07
 
 ### Añadido

@@ -14,6 +14,7 @@ import {
   MoveUpRight,
   Palette,
   StickyNote,
+  FileText,
   MonitorPlay,
   ScrollText,
   type LucideIcon,
@@ -56,6 +57,10 @@ const createBoardCard = async (pos?: { x: number; y: number }) => {
 export const CREATE_ITEMS: CreateItem[] = [
   { id: 'note', label: 'Nota', icon: StickyNote, key: 'n', menu: true, group: 'basic', create: (p) => addElement('note', p, {}, { edit: true, center: !p }) },
   { id: 'todo', label: 'Lista de tareas', icon: CheckSquare, key: 't', menu: true, group: 'basic', create: (p) => addElement('todo', p, {}, { edit: true, center: !p }) },
+  { id: 'doc', label: 'Documento', icon: FileText, key: 'd', menu: true, group: 'basic', create: (p) => {
+    const el = addElement('doc', p, {}, { center: !p })
+    if (el) useApp.setState({ pageOpen: el.id })
+  } },
   { id: 'heading', label: 'Encabezado', icon: Heading, key: 'h', menu: true, group: 'basic', create: (p) => addElement('heading', p, {}, { edit: true, center: !p }) },
   { id: 'column', label: 'Columna', icon: Columns3, key: 'c', menu: true, group: 'structure', create: (p) => addElement('column', p, {}, { edit: true, center: !p }) },
   { id: 'mosaic', label: 'Mosaico (moodboard)', icon: LayoutGrid, key: 'm', menu: true, group: 'structure', create: (p) => addElement('column', p, { title: 'Moodboard', layout: 'masonry' }, { extra: { w: 760 }, center: !p }) },
@@ -75,6 +80,6 @@ export const CREATE_ITEMS: CreateItem[] = [
   } },
   { id: 'script', label: 'Guion', icon: ScrollText, key: 'g', menu: true, group: 'youtube', create: (p) => {
     const el = addElement('script', p, {}, { center: !p })
-    if (el) useApp.setState({ scriptOpen: el.id })
+    if (el) useApp.setState({ pageOpen: el.id })
   } },
 ]

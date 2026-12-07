@@ -240,8 +240,10 @@ function buildSection(tb: TemplateBuilder, parentId: string, role: BoardRole, ti
     case 'video:idea': {
       const b = tb.board(title, parentId, color, role)
       tb.heading(b, 0, -140, 'Idea', 1, 900)
+      // the summary comes first: a full document to put everything in
+      tb.el(b, 'doc', 0, 0, { title: 'Resumen', html: '' }, { w: 580 })
       ;['La idea en una frase', 'Para quién es', 'Por qué ahora · por qué yo', 'Qué lo hace diferente'].forEach((q, i) =>
-        tb.note(b, (i % 2) * 300, Math.floor(i / 2) * 190, h(3, q) + p(''), { w: 280 }),
+        tb.note(b, (i % 2) * 300, 290 + Math.floor(i / 2) * 190, h(3, q) + p(''), { w: 280 }),
       )
       tb.column(b, 640, 0, 'Ideas sueltas y datos curiosos', [], { w: 300 })
       tb.column(b, 980, 0, 'Vídeos parecidos', [], { w: 300 })

@@ -6,6 +6,7 @@ import { FileCard, ImageCard, LinkCard, SwatchCard, VideoCard, YouTubeCard } fro
 import { BoardCard, ColumnCard, TodoCard } from './StructureCards'
 import { VideoProjectCard } from './VideoProjectCard'
 import { ScriptCard } from './ScriptCard'
+import { DocCard } from './DocCard'
 
 export const RENDERERS: { [K in ElementType]: ComponentType<CardProps<K>> } = {
   note: NoteCard,
@@ -23,6 +24,7 @@ export const RENDERERS: { [K in ElementType]: ComponentType<CardProps<K>> } = {
   swatch: SwatchCard,
   videoProject: VideoProjectCard,
   script: ScriptCard,
+  doc: DocCard,
 }
 
 /** Types that are edited in place on double-click (others open something). */

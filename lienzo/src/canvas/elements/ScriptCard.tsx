@@ -24,7 +24,7 @@ export function ScriptCard({ el }: CardProps<'script'>) {
         </span>
         <button
           data-no-drag
-          onClick={() => useApp.setState({ scriptOpen: el.id })}
+          onClick={() => useApp.setState({ pageOpen: el.id })}
           className="inline-flex h-7 items-center gap-1.5 rounded-full bg-ink px-3 text-[14.5px] font-medium text-paper hover:opacity-85"
         >
           <ScrollText size={13} /> Abrir guion
