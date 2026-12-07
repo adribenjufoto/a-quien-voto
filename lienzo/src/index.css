@@ -1,5 +1,4 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/inter-tight/wght.css';
 @import '@fontsource-variable/inter-tight/wght-italic.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
@@ -8,51 +7,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Visual language: a designer's desk. Warm paper, ink, hairline rules,
- * a serif for display, a tight grotesque for UI, mono for metadata.
- * One signal colour (vermilion) for focus and selection.
+ * Visual language — "workshop catalogue" (inspired by object/furniture catalogues):
+ * stone-grey paper, near-black ink panels, maple and bog-oak wood tones,
+ * a tight grotesque in bold for headlines, an extended heavy wordmark,
+ * square corners, hairline rules, bracketed indices "[06]" and
+ * parenthesised labels "(Designer)". Technical-drawing details (plan &
+ * elevation guides) on the canvas.
  */
 :root {
-  --paper: #efebe3;
-  --paper-2: #e7e2d8;
-  --surface: #fffdf8;
-  --surface-2: #f8f5ef;
-  --ink: #1d1b18;
-  --ink-2: #57524a;
-  --ink-3: #8e887d;
-  --rule: #dcd6ca;
-  --rule-2: #cbc4b6;
-  --dot: rgba(29, 27, 24, 0.13);
-  --signal: #e4572e;
-  --signal-soft: rgba(228, 87, 46, 0.12);
-  --shadow-card: 0 0.5px 0 rgba(29, 27, 24, 0.06), 0 1px 2px rgba(29, 27, 24, 0.06), 0 6px 18px -8px rgba(29, 27, 24, 0.16);
-  --shadow-lift: 0 1px 2px rgba(29, 27, 24, 0.08), 0 18px 40px -16px rgba(29, 27, 24, 0.32);
-  --shadow-pop: 0 2px 6px rgba(29, 27, 24, 0.08), 0 24px 60px -20px rgba(29, 27, 24, 0.35);
+  --paper: #e4e2dd;
+  --paper-2: #d9d6d0;
+  --surface: #efeeea;
+  --surface-2: #e8e6e1;
+  --ink: #141416;
+  --ink-2: #4b4a47;
+  --ink-3: #8b8984;
+  --rule: #c9c6bf;
+  --rule-2: #b4b0a8;
+  --dot: rgba(20, 20, 22, 0.16);
+  --signal: #9a5a2a;
+  --signal-soft: rgba(154, 90, 42, 0.14);
+  --maple: #d9bf98;
+  --oak: #1b1a19;
+  --panel: #131316;
+  --panel-ink: #e4e2dd;
+  --shadow-card: 0 0 0 1px rgba(20, 20, 22, 0.07), 0 1px 0 rgba(20, 20, 22, 0.05);
+  --shadow-lift: 0 0 0 1px rgba(20, 20, 22, 0.1), 0 16px 32px -18px rgba(20, 20, 22, 0.45);
+  --shadow-pop: 0 0 0 1px rgba(20, 20, 22, 0.12), 0 22px 48px -22px rgba(20, 20, 22, 0.5);
   color-scheme: light;
 }
 
 .dark {
-  --paper: #151412;
-  --paper-2: #1b1a17;
-  --surface: #211f1c;
-  --surface-2: #282622;
-  --ink: #eee9df;
-  --ink-2: #b6afa3;
-  --ink-3: #7f796f;
-  --rule: #33302b;
-  --rule-2: #423e37;
-  --dot: rgba(238, 233, 223, 0.09);
-  --signal: #f0693f;
-  --signal-soft: rgba(240, 105, 63, 0.16);
-  --shadow-card: 0 0.5px 0 rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px -10px rgba(0, 0, 0, 0.6);
-  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 22px 48px -18px rgba(0, 0, 0, 0.75);
-  --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 28px 70px -20px rgba(0, 0, 0, 0.8);
+  --paper: #131316;
+  --paper-2: #18181b;
+  --surface: #1e1e21;
+  --surface-2: #26262a;
+  --ink: #e4e2dd;
+  --ink-2: #aeaca6;
+  --ink-3: #75736f;
+  --rule: #2f2f33;
+  --rule-2: #414146;
+  --dot: rgba(228, 226, 221, 0.1);
+  --signal: #d9a86f;
+  --signal-soft: rgba(217, 168, 111, 0.16);
+  --maple: #d9bf98;
+  --oak: #0c0c0d;
+  --panel: #e4e2dd;
+  --panel-ink: #131316;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 26px 60px -20px rgba(0, 0, 0, 0.85);
   color-scheme: dark;
 }
 
 @theme {
   --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-serif: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-wide: 'Archivo Variable', 'Inter Tight Variable', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
@@ -65,6 +76,10 @@
   --color-rule-2: var(--rule-2);
   --color-signal: var(--signal);
   --color-signal-soft: var(--signal-soft);
+  --color-maple: var(--maple);
+  --color-oak: var(--oak);
+  --color-panel: var(--panel);
+  --color-panel-ink: var(--panel-ink);
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
   --shadow-pop: var(--shadow-pop);
@@ -100,20 +115,46 @@ body {
   }
 }
 
-/* Small caps metadata label: "01 — IDEA" */
+/* Catalogue label: "01 / Idea", "(Designer)", "D_02" */
 .meta {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
+/* Headlines: tight grotesque, medium-bold, negative tracking */
 .display {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.02;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+/* Wordmark: extended heavy grotesque in capitals */
+.wordmark {
+  font-family: var(--font-wide);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.82;
+  text-transform: uppercase;
+}
+
+/* Bracketed index "[06]" */
+.bracket::before {
+  content: '[';
+}
+.bracket::after {
+  content: ']';
+}
+
+/* Dark panel (inverts in dark mode) */
+.panel {
+  background: var(--panel);
+  color: var(--panel-ink);
 }
 
 .hairline {
@@ -129,16 +170,17 @@ body {
   user-select: none;
 }
 
+/* Technical-drawing paper: fine dots plus a faint construction line every 4 cells */
 .canvas-grid {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.2px);
+  background-image: radial-gradient(circle at center, var(--dot) 0.9px, transparent 1.1px);
 }
 
 .card {
   background: var(--surface);
-  border-radius: 3px;
+  border-radius: 0;
   box-shadow: var(--shadow-card);
   transition: box-shadow 180ms var(--ease-out-soft), transform 180ms var(--ease-out-soft);
 }
@@ -160,9 +202,9 @@ body {
 }
 .el-outline {
   position: absolute;
-  inset: -3px;
-  border: 1.5px solid var(--signal);
-  border-radius: 5px;
+  inset: -4px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms;
@@ -220,23 +262,27 @@ body {
   margin-top: 0.5em;
 }
 .rt h1 {
-  font-family: var(--font-serif);
-  font-size: 30px;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  font-weight: 400;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 620;
 }
 .rt h2 {
-  font-family: var(--font-serif);
-  font-size: 23px;
-  line-height: 1.1;
-  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 600;
 }
 .rt h3 {
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.rt h3::before {
+  content: '(';
+}
+.rt h3::after {
+  content: ')';
 }
 .rt ul {
   list-style: disc;
@@ -253,12 +299,12 @@ body {
   margin: 0;
 }
 .rt blockquote {
-  border-left: 2px solid var(--signal);
+  border-left: 1px solid var(--ink);
   padding-left: 0.8em;
-  font-family: var(--font-serif);
-  font-size: 19px;
-  line-height: 1.25;
-  font-style: italic;
+  font-size: 18px;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-weight: 560;
   color: var(--ink);
 }
 .rt code {
@@ -267,14 +313,14 @@ body {
   background: var(--surface-2);
   border: 1px solid var(--rule);
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: 0;
 }
 .rt pre {
   font-family: var(--font-mono);
   font-size: 12px;
   background: var(--surface-2);
   padding: 10px 12px;
-  border-radius: 3px;
+  border-radius: 0;
   overflow-x: auto;
 }
 .rt pre code {
@@ -297,7 +343,7 @@ body {
   font-weight: 650;
 }
 .rt mark {
-  background: rgba(232, 176, 75, 0.35);
+  background: color-mix(in srgb, var(--maple) 60%, transparent);
   color: inherit;
   padding: 0 2px;
 }

@@ -99,7 +99,7 @@ export const ConnectionsOverlay = memo(function ConnectionsOverlay() {
                 key={end}
                 title="Arrastra para reconectar"
                 onPointerDown={(e) => startEndpointDrag(e, sel.id, end)}
-                className="absolute rounded-full border-[1.5px] border-signal bg-surface"
+                className="absolute rounded-none border-[1.5px] border-signal bg-surface"
                 style={{ left: p.x - hs / 2, top: p.y - hs / 2, width: hs, height: hs, cursor: 'move', zIndex: 5 }}
               />
             )
@@ -112,7 +112,7 @@ export const ConnectionsOverlay = memo(function ConnectionsOverlay() {
                 e.stopPropagation()
                 useBoard.getState().set({ editingId: sel.id })
               }}
-              className="absolute rounded-full bg-signal"
+              className="absolute rounded-none bg-signal"
               style={{ left: g.mid.x - hs / 2, top: g.mid.y - hs / 2, width: hs, height: hs, cursor: 'grab', zIndex: 5 }}
             />
           )}
@@ -157,10 +157,10 @@ function Label({ c, x, y, editing }: { c: Connection; x: number; y: number; edit
             if (e.key === 'Enter' || e.key === 'Escape') useBoard.getState().set({ editingId: null })
           }}
           onBlur={() => useBoard.getState().set({ editingId: null })}
-          className="w-36 rounded-[3px] border border-signal bg-surface px-2 py-1 text-center text-[12px] shadow-card outline-none"
+          className="w-36 rounded-none border border-signal bg-surface px-2 py-1 text-center text-[12px] shadow-card outline-none"
         />
       ) : (
-        <div className={`rounded-full border bg-surface px-2.5 py-0.5 text-[12px] whitespace-nowrap shadow-card ${selected ? 'border-signal' : 'border-rule'}`}>{c.label}</div>
+        <div className={`rounded-none border bg-surface px-2.5 py-0.5 text-[12px] whitespace-nowrap shadow-card ${selected ? 'border-signal' : 'border-rule'}`}>{c.label}</div>
       )}
     </div>
   )

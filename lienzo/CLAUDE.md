@@ -26,7 +26,7 @@ Antes de dar algo por terminado: `npm run typecheck && npm test` y, si tocaste U
 - Nuevo tipo de elemento: `model/types.ts` (tipo + `ElementDataMap`), `model/factory.ts` (ancho, datos por defecto, etiqueta), `canvas/elements/*` (componente) y `registry.tsx`, `canvas/toolbarItems.tsx` (creación), `elementSearchText` en `repo.ts` si tiene texto, `assetRefs` en `archive.ts` si referencia archivos.
 - Nada de datos ficticios ni botones sin función. Si algo no está implementado, no lo muestres.
 - Nada de servicios externos obligatorios ni telemetría. Lo online debe degradar con elegancia (`useOnline`).
-- Diseño: usa los tokens (`bg-paper`, `bg-surface`, `text-ink(-2,-3)`, `border-rule`, `text-signal`, `.display`, `.meta`). Serif para titulares, mono en mayúsculas para metadatos, un único color de señal. Sin gradientes chillones ni estética de dashboard.
+- Diseño: usa los tokens (`bg-paper`, `bg-surface`, `text-ink(-2,-3)`, `border-rule`, `text-signal`, `.display`, `.meta`). Grotesca seminegra con tracking negativo para titulares (`.display`), `.wordmark` (Archivo extendido) solo para la marca, `.meta` para etiquetas pequeñas, `.bracket` para índices `[06]`, etiquetas entre paréntesis `(Tablero)`, `.panel` para bloques oscuros (se invierten en modo oscuro). Esquinas rectas (no uses `rounded-*` salvo `rounded-none`), filetes de 1 px, un único color de señal (nogal). Sin gradientes ni estética de dashboard.
 
 ## Mapa rápido
 

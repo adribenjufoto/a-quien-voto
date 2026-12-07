@@ -19,7 +19,7 @@ function SaveStatus() {
   const label = saving ? 'Guardando…' : last ? (Date.now() - last < 60000 ? 'Guardado' : `Guardado ${new Date(last).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`) : 'Local'
   return (
     <span className="meta flex items-center gap-1.5" title="Los cambios se guardan automáticamente en tu ordenador">
-      <span className={cx('h-1.5 w-1.5 rounded-full', saving ? 'animate-pulse bg-signal' : 'bg-[#7fb08a]')} />
+      <span className={cx('h-1.5 w-1.5 rounded-none', saving ? 'animate-pulse bg-signal' : 'bg-[#8b9a7c]')} />
       {label}
     </span>
   )
@@ -67,13 +67,13 @@ export function Topbar() {
                     if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
                     if (e.key === 'Escape') setRenaming(false)
                   }}
-                  className="w-56 rounded-[3px] bg-surface px-1.5 py-0.5 font-medium outline-none ring-1 ring-ink"
+                  className="w-56 rounded-none bg-surface px-1.5 py-0.5 font-medium outline-none ring-1 ring-ink"
                 />
               ) : (
                 <button
                   onClick={() => (last ? setRenaming(true) : void app.openBoard(b.id))}
                   title={last ? 'Renombrar' : `Ir a ${b.title}`}
-                  className={cx('truncate rounded-[3px] px-1 py-0.5 hover:bg-ink/[0.05]', last ? 'font-medium text-ink' : 'text-ink-2')}
+                  className={cx('truncate rounded-none px-1 py-0.5 hover:bg-ink/[0.05]', last ? 'font-medium text-ink' : 'text-ink-2')}
                 >
                   {b.title || 'Sin título'}
                 </button>
@@ -99,7 +99,7 @@ export function Topbar() {
         </span>
       )}
       {view.kind === 'board' && <SaveStatus />}
-      <button onClick={() => app.setDialog('search')} className="flex h-8 items-center gap-2 rounded-[4px] border border-rule px-2.5 text-[12px] text-ink-3 transition-colors hover:border-rule-2 hover:text-ink">
+      <button onClick={() => app.setDialog('search')} className="flex h-8 items-center gap-2 rounded-none border border-rule px-2.5 text-[12px] text-ink-3 transition-colors hover:border-rule-2 hover:text-ink">
         <Search size={13} /> Buscar
         <span className="font-mono text-[10px]">{mod}K</span>
       </button>

@@ -69,18 +69,18 @@ export const ElementView = memo(function ElementView({ id, inColumn = false }: {
         openElementMenu(e.clientX, e.clientY, id)
       }}
     >
-      <div className={cx(transparent && selected && 'rounded-[3px] bg-signal-soft/40')}>
+      <div className={cx(transparent && selected && 'rounded-none bg-signal-soft/40')}>
         <Body el={el} editing={editing} selected={selected} inColumn={inColumn} />
       </div>
       <div className={cx('el-outline', connectTarget && '!opacity-100 !border-dashed')} />
       {el.locked && selected && (
-        <div className="absolute -top-2.5 -left-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-paper">
+        <div className="absolute -top-2.5 -left-2.5 flex h-5 w-5 items-center justify-center rounded-none bg-ink text-paper">
           <Lock size={10} />
         </div>
       )}
       {!inColumn && selected && single && !editing && !el.locked && (
         <div
-          className="el-handle absolute -right-[7px] -bottom-[7px] h-3.5 w-3.5 cursor-nwse-resize rounded-[2px] border-[1.5px] border-signal bg-surface"
+          className="el-handle absolute -right-[7px] -bottom-[7px] h-3.5 w-3.5 cursor-nwse-resize rounded-none border-[1.5px] border-signal bg-surface"
           onPointerDown={(e) => startResize(e, id)}
           title="Redimensionar"
         />
@@ -91,7 +91,7 @@ export const ElementView = memo(function ElementView({ id, inColumn = false }: {
           onPointerDown={(e) => startConnect(e, id)}
           title="Arrastra para conectar"
         >
-          <div className="h-2.5 w-2.5 rounded-full border-[1.5px] border-ink-2 bg-surface transition-transform hover:scale-125 hover:border-signal" />
+          <div className="h-2.5 w-2.5 rounded-none border-[1.5px] border-ink-2 bg-surface transition-transform hover:scale-125 hover:border-signal" />
         </div>
       )}
     </div>

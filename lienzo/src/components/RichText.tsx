@@ -58,7 +58,7 @@ function FormatBar({ editor }: { editor: Editor }) {
         e.preventDefault()
         run()
       }}
-      className={cx('flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-2 hover:bg-ink/[0.07] hover:text-ink', active && 'bg-ink text-paper hover:bg-ink hover:text-paper')}
+      className={cx('flex h-7 w-7 items-center justify-center rounded-none text-ink-2 hover:bg-ink/[0.07] hover:text-ink', active && 'bg-ink text-paper hover:bg-ink hover:text-paper')}
     >
       {icon}
     </button>
@@ -66,7 +66,7 @@ function FormatBar({ editor }: { editor: Editor }) {
   const [link, setLink] = useState<string | null>(null)
   const c = () => editor.chain().focus()
   return (
-    <div className="pop-in absolute -top-11 left-0 z-10 flex items-center gap-0.5 rounded-[5px] border border-rule bg-surface p-1 shadow-pop">
+    <div className="pop-in absolute -top-11 left-0 z-10 flex items-center gap-0.5 rounded-none border border-rule bg-surface p-1 shadow-pop">
       {btn('Negrita (Ctrl+B)', <Bold size={14} />, editor.isActive('bold'), () => c().toggleBold().run())}
       {btn('Cursiva (Ctrl+I)', <Italic size={14} />, editor.isActive('italic'), () => c().toggleItalic().run())}
       {btn('Subrayado (Ctrl+U)', <Underline size={14} />, editor.isActive('underline'), () => c().toggleUnderline().run())}
@@ -89,7 +89,7 @@ function FormatBar({ editor }: { editor: Editor }) {
           autoFocus
           value={link}
           placeholder="https://…"
-          className="ml-1 h-7 w-44 rounded-[3px] border border-rule bg-surface-2 px-2 text-[12px] outline-none focus:border-ink"
+          className="ml-1 h-7 w-44 rounded-none border border-rule bg-surface-2 px-2 text-[12px] outline-none focus:border-ink"
           onChange={(e) => setLink(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {

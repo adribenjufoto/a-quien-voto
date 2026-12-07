@@ -63,7 +63,7 @@ export function FileCard({ el }: CardProps<'file'>) {
   return (
     <div className="card relative flex items-center gap-3 p-3">
       <ColorTab color={el.color} />
-      <div className="relative flex h-12 w-10 shrink-0 items-end justify-center rounded-[2px] border border-rule-2 bg-surface-2 pb-1">
+      <div className="relative flex h-12 w-10 shrink-0 items-end justify-center rounded-none border border-rule-2 bg-surface-2 pb-1">
         <FileText size={14} className="absolute top-2 text-ink-3" />
         <span className="font-mono text-[8px] font-semibold text-ink-2">{ext}</span>
       </div>
@@ -75,7 +75,7 @@ export function FileCard({ el }: CardProps<'file'>) {
         <button
           data-no-drag
           title="Abrir"
-          className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
+          className="flex h-7 w-7 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
           onClick={() => void app().platform?.openAsset(el.data.assetId, el.data.mime)}
         >
           <ArrowUpRight size={14} />
@@ -83,7 +83,7 @@ export function FileCard({ el }: CardProps<'file'>) {
         <button
           data-no-drag
           title="Guardar una copia"
-          className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
+          className="flex h-7 w-7 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
           onClick={async () => {
             const p = app().platform
             const bytes = await p?.assets.get(el.data.assetId)
@@ -121,9 +121,9 @@ export function LinkCard({ el, editing }: CardProps<'link'>) {
     <div className="card group/link relative p-3.5">
       <ColorTab color={el.color} />
       <div className="flex items-center gap-2">
-        <div className="flex h-5 w-5 items-center justify-center rounded-[2px] bg-ink font-mono text-[10px] font-semibold text-paper uppercase">{host[0] ?? '·'}</div>
+        <div className="flex h-5 w-5 items-center justify-center rounded-none bg-ink font-mono text-[10px] font-semibold text-paper uppercase">{host[0] ?? '·'}</div>
         <span className="meta flex-1 truncate">{host}</span>
-        <button data-no-drag title="Abrir en el navegador" onClick={() => openExternal(el.data.url)} className="flex h-6 w-6 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
+        <button data-no-drag title="Abrir en el navegador" onClick={() => openExternal(el.data.url)} className="flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
           <ArrowUpRight size={14} />
         </button>
       </div>
@@ -183,7 +183,7 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
               data-no-drag
               title={online ? 'Reproducir aquí' : 'Abrir en YouTube'}
               onClick={() => (online ? setPlaying(true) : openExternal(youTubeWatch(vid)))}
-              className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-[11px] font-medium text-white backdrop-blur-sm transition hover:bg-[#e4572e]"
+              className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-none bg-black/70 px-3 text-[11px] font-medium text-white backdrop-blur-sm transition hover:bg-[#e4572e]"
             >
               <Play size={12} fill="currentColor" /> YouTube
             </button>
@@ -193,7 +193,7 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
       <div className="p-3">
         <div className="flex items-start gap-2">
           <div className="flex-1 text-[14px] leading-snug font-medium">{el.data.title || youTubeWatch(vid)}</div>
-          <button data-no-drag title="Abrir en YouTube" onClick={() => openExternal(youTubeWatch(vid))} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
+          <button data-no-drag title="Abrir en YouTube" onClick={() => openExternal(youTubeWatch(vid))} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
             <ArrowUpRight size={14} />
           </button>
         </div>

@@ -29,6 +29,7 @@ function useCounts(ids: string[]) {
 export function BoardTile({ b, count, index }: { b: Board; count?: number; index?: number }) {
   const hex = accentHex(b.color)
   const sub = Object.values(useApp.getState().boards).filter((x) => x.parentId === b.id && !x.trashedAt).length
+  const dark = index !== undefined && index % 5 === 3 && !hex
   return (
     <button
       onClick={() => void useApp.getState().openBoard(b.id)}
@@ -38,21 +39,32 @@ export function BoardTile({ b, count, index }: { b: Board; count?: number; index
       }}
       className="group/tile fade-in flex flex-col text-left"
     >
-      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[3px] shadow-card transition-all duration-300 ease-out-soft group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-lift" style={{ background: hex ?? 'var(--surface)' }}>
-        <div className={cx('absolute inset-0 p-4', hex ? 'text-white' : 'text-ink')}>
-          <div className="flex items-start justify-between">
-            <span className={cx('meta', hex && '!text-white/70')}>{index !== undefined ? String(index + 1).padStart(2, '0') : ''}</span>
-            {b.kind === 'folder' ? <Folder size={14} className="opacity-60" /> : <ArrowUpRight size={14} className="opacity-0 transition group-hover/tile:opacity-70" />}
-          </div>
-          <div className="absolute right-4 bottom-3 left-4">
-            <div className="display text-[64px] leading-none opacity-90">{(b.title || 'T').slice(0, 1)}</div>
+      <div className={cx('relative aspect-[4/5] w-full overflow-hidden transition-colors duration-300', dark ? 'panel' : 'bg-surface group-hover/tile:bg-surface-2')}>
+        {/* plan & elevation guides */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-current opacity-[0.12]" />
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-current opacity-[0.12]" />
+        <div className="absolute top-3 right-3 left-3 flex items-start justify-between">
+          <span className="meta !text-current opacity-60">{b.kind === 'folder' ? '(Carpeta)' : '(Tablero)'}</span>
+          {b.kind === 'folder' ? <Folder size={13} className="opacity-50" /> : <ArrowUpRight size={14} className="opacity-0 transition group-hover/tile:opacity-70" />}
+        </div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div
+            className="flex aspect-[3/4] w-[38%] items-end justify-start p-2 transition-transform duration-500 ease-out-soft group-hover/tile:-translate-y-1"
+            style={{ background: hex ?? (dark ? 'var(--maple)' : 'var(--oak)') }}
+          >
+            <span className={cx('wordmark text-[28px]', hex || dark ? 'text-[#131316]' : 'text-[#e4e2dd]')}>{(b.title || 'T').slice(0, 1)}</span>
           </div>
         </div>
-        {!hex && <div className="absolute inset-x-4 top-11 h-px bg-rule" />}
+        <div className="absolute right-3 bottom-3 left-3 flex justify-between">
+          <span className="meta !text-current opacity-60">
+            {b.kind === 'folder' ? `${sub} ${sub === 1 ? 'tablero' : 'tableros'}` : `${count ?? 0} el.`}
+          </span>
+          {sub > 0 && b.kind !== 'folder' && <span className="meta !text-current opacity-60">+{sub}</span>}
+        </div>
       </div>
-      <div className="mt-2.5 truncate text-[14px] font-semibold">{b.title || 'Sin título'}</div>
-      <div className="meta mt-0.5">
-        {b.kind === 'folder' ? `${sub} ${sub === 1 ? 'tablero' : 'tableros'}` : `${count ?? 0} elementos${sub ? ` · ${sub} sub` : ''}`}
+      <div className="mt-2 flex items-baseline gap-2 border-t border-ink pt-1.5">
+        <span className="meta shrink-0 !text-ink">{index !== undefined ? String(index + 1).padStart(2, '0') : '—'} /</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{b.title || 'Sin título'}</span>
       </div>
     </button>
   )
@@ -61,7 +73,7 @@ export function BoardTile({ b, count, index }: { b: Board; count?: number; index
 function Grid({ boards }: { boards: Board[] }) {
   const counts = useCounts(boards.map((b) => b.id))
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-6 gap-y-8">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-x-3 gap-y-7">
       {boards.map((b, i) => (
         <BoardTile key={b.id} b={b} count={counts[b.id]} index={i} />
       ))}
@@ -69,14 +81,14 @@ function Grid({ boards }: { boards: Board[] }) {
   )
 }
 
-function SectionTitle({ index, title, action }: { index: string; title: string; action?: React.ReactNode }) {
+function SectionTitle({ count, title, action }: { count?: number; title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex items-end justify-between border-b border-rule pb-2.5">
-      <div className="flex items-baseline gap-3">
-        <span className="meta">{index}</span>
-        <h2 className="display text-[30px]">{title}</h2>
+    <div className="mb-6 flex items-end justify-between gap-6">
+      <h2 className="display text-[44px]">{title}</h2>
+      <div className="flex items-center gap-4">
+        {action}
+        {count !== undefined && <span className="display bracket text-[44px]">{String(count).padStart(2, '0')}</span>}
       </div>
-      {action}
     </div>
   )
 }
@@ -89,59 +101,79 @@ const greeting = () => {
 export function HomeView() {
   const boards = useApp((s) => s.boards)
   const app = useApp.getState()
-  const { roots, recents } = useMemo(() => {
+  const { roots, recents, total } = useMemo(() => {
     const visible = Object.values(boards).filter((b) => !isHiddenBoard(boards, b.id) && !b.archived)
     return {
       roots: visible.filter((b) => !b.parentId).sort((a, b) => a.sort - b.sort),
       recents: visible.filter((b) => b.openedAt && b.kind === 'board').sort((a, b) => b.openedAt! - a.openedAt!).slice(0, 6),
+      total: visible.filter((b) => b.kind === 'board').length,
     }
   }, [boards])
-  const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const now = new Date()
+  const today = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <div className="scroll-thin h-full overflow-y-auto" data-scrollable>
-      <div className="mx-auto max-w-[1120px] px-10 pt-14 pb-24">
-        <div className="meta">{today}</div>
-        <h1 className="display mt-3 text-[84px] leading-[0.9]">{greeting()}.</h1>
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">Tu mesa de trabajo: ideas, guiones, referencias y proyectos, guardados solo en este ordenador.</p>
-        <div className="mt-7 flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => void app.createBoard({ title: 'Nuevo proyecto', parentId: null }).then((b) => app.openBoard(b.id))}>
-            <Plus size={14} /> Nuevo tablero
-          </Button>
-          <Button variant="outline" onClick={() => useApp.setState({ dialog: 'templates', templateTarget: { parentId: null } })}>
-            Plantillas YouTube
-          </Button>
-          <Button variant="ghost" onClick={() => void app.createBoard({ title: 'Nueva carpeta', parentId: null, kind: 'folder' })}>
-            <FolderPlus size={14} /> Carpeta
-          </Button>
-          <Button variant="ghost" onClick={() => void app.importFile(null)}>
-            <Upload size={14} /> Importar
-          </Button>
+      <div className="mx-auto max-w-[1180px] px-8 pt-8 pb-24">
+        <header className="panel @container relative overflow-hidden px-[3cqw] pt-5 pb-[1.2cqw]">
+          <div className="flex items-start justify-between text-[11px] font-medium opacity-70">
+            <span>Mesa de trabajo local · {total} {total === 1 ? 'tablero' : 'tableros'}</span>
+            <span className="first-letter:uppercase">{today}</span>
+          </div>
+          <h1 className="wordmark -mx-[0.6cqw] mt-[9cqw] text-[21.2cqw] whitespace-nowrap" aria-label="Lienzo">
+            Lienzo
+          </h1>
+        </header>
+
+        <div className="grid grid-cols-1 gap-6 border-b border-rule py-5 md:grid-cols-[1fr_1.3fr_1.6fr]">
+          <div className="meta !text-ink">({greeting()})</div>
+          <p className="max-w-sm text-[13px] leading-snug text-ink-2">Ideas, guiones, referencias y proyectos dibujados como un plano: en planta y en alzado. Todo se guarda solo en este ordenador.</p>
+          <div className="flex flex-wrap items-start gap-1.5 md:justify-end">
+            <Button variant="primary" onClick={() => void app.createBoard({ title: 'Nuevo proyecto', parentId: null }).then((b) => app.openBoard(b.id))}>
+              <Plus size={14} /> Nuevo tablero
+            </Button>
+            <Button variant="outline" onClick={() => useApp.setState({ dialog: 'templates', templateTarget: { parentId: null } })}>
+              Plantillas
+            </Button>
+            <Button variant="ghost" onClick={() => void app.createBoard({ title: 'Nueva carpeta', parentId: null, kind: 'folder' })}>
+              <FolderPlus size={14} /> Carpeta
+            </Button>
+            <Button variant="ghost" onClick={() => void app.importFile(null)}>
+              <Upload size={14} /> Importar
+            </Button>
+          </div>
         </div>
 
         {recents.length > 0 && (
-          <section className="mt-16">
-            <SectionTitle index="01" title="Recientes" />
+          <section className="mt-14">
+            <SectionTitle title="Recientes" count={recents.length} />
             <Grid boards={recents} />
           </section>
         )}
 
         <section className="mt-16">
-          <SectionTitle index={recents.length ? '02' : '01'} title="Proyectos" />
+          <SectionTitle title="Proyectos" count={roots.length} />
           {roots.length ? <Grid boards={roots} /> : <Empty title="Aún no hay proyectos.">Crea un tablero en blanco o empieza con una plantilla pensada para YouTube.</Empty>}
         </section>
 
         <section className="mt-16">
-          <SectionTitle index={recents.length ? '03' : '02'} title="Empezar con una plantilla" />
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-px overflow-hidden rounded-[3px] border border-rule bg-rule">
+          <SectionTitle title="Empezar con una plantilla" count={TEMPLATES.length} />
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] border-t border-l border-rule">
             {TEMPLATES.slice(0, 8).map((t, i) => (
-              <button key={t.id} onClick={() => useApp.setState({ dialog: 'templates', templateTarget: { parentId: null, templateId: t.id } })} className="group/tp flex flex-col bg-surface p-5 text-left transition-colors hover:bg-surface-2">
+              <button
+                key={t.id}
+                onClick={() => useApp.setState({ dialog: 'templates', templateTarget: { parentId: null, templateId: t.id } })}
+                className={cx('group/tp flex min-h-[200px] flex-col border-r border-b border-rule p-4 text-left transition-colors', i === 0 ? 'panel' : 'bg-surface hover:bg-surface-2')}
+              >
                 <div className="flex items-center justify-between">
-                  <span className="meta">{String(i + 1).padStart(2, '0')} — {t.category}</span>
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.accent }} />
+                  <span className="meta !text-current opacity-60">T_{String(i + 1).padStart(2, '0')}</span>
+                  <span className="meta !text-current opacity-60">({t.category})</span>
                 </div>
-                <div className="display mt-6 text-[26px]">{t.name}</div>
-                <div className="mt-2 text-[12px] leading-relaxed text-ink-3">{t.description}</div>
+                <div className="display mt-auto pt-10 text-[26px]">{t.name}</div>
+                <div className="mt-2 flex items-end justify-between gap-3">
+                  <div className="text-[12px] leading-snug opacity-60">{t.description}</div>
+                  <span className="h-3 w-3 shrink-0" style={{ background: t.accent }} />
+                </div>
               </button>
             ))}
           </div>
@@ -160,8 +192,8 @@ export function FolderView({ id }: { id: string }) {
   return (
     <div className="scroll-thin h-full overflow-y-auto" data-scrollable>
       <div className="mx-auto max-w-[1120px] px-10 pt-14 pb-24">
-        <div className="meta">Carpeta</div>
-        <h1 className="display mt-3 text-[72px] leading-[0.92]">{folder.title}</h1>
+        <div className="meta">(Carpeta) · {kids.length} {kids.length === 1 ? 'elemento' : 'elementos'}</div>
+        <h1 className="display mt-3 border-b border-ink pb-4 text-[72px] leading-[0.92]">{folder.title}</h1>
         <div className="mt-6 flex gap-2">
           <Button variant="primary" onClick={() => void app.createBoard({ title: 'Nuevo tablero', parentId: id }).then((b) => app.openBoard(b.id))}>
             <Plus size={14} /> Nuevo tablero
@@ -209,7 +241,7 @@ export function TrashView() {
           <Button onClick={() => void app.restoreBoard(b.id)}>
             <RotateCcw size={13} /> Restaurar
           </Button>
-          <Button className="text-signal" onClick={() => void app.purgeBoard(b.id)}>
+          <Button className="text-[#b23a26]" onClick={() => void app.purgeBoard(b.id)}>
             Eliminar
           </Button>
         </Row>
@@ -239,7 +271,7 @@ function ListPage({ kicker, title, intro, action, children }: { kicker: string; 
   return (
     <div className="scroll-thin h-full overflow-y-auto" data-scrollable>
       <div className="mx-auto max-w-[900px] px-10 pt-14 pb-24">
-        <div className="meta">{kicker}</div>
+        <div className="meta">({kicker})</div>
         <div className="mt-3 flex items-end justify-between gap-6">
           <h1 className="display text-[64px] leading-[0.92]">{title}</h1>
           {action}
@@ -254,7 +286,7 @@ function ListPage({ kicker, title, intro, action, children }: { kicker: string; 
 function Row({ b, meta, children }: { b: Board; meta: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4 border-b border-rule py-3.5">
-      <span className="h-3 w-3 rounded-[2px]" style={{ background: accentHex(b.color) ?? 'var(--rule-2)' }} />
+      <span className="h-3 w-3 rounded-none" style={{ background: accentHex(b.color) ?? 'var(--rule-2)' }} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14px] font-medium">{b.title || 'Sin título'}</div>
         <div className="meta mt-0.5">{meta}</div>

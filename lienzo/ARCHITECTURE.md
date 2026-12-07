@@ -22,7 +22,7 @@ Lienzo añade lo que la referencia no ofrece para un creador de YouTube: ficha d
 | Necesidad | Elección | Por qué (y alternativas descartadas) |
 | --- | --- | --- |
 | UI | React 19 + TypeScript + Vite | Ecosistema maduro, tipado estricto, HMR rápido |
-| Estilos | Tailwind CSS v4 + variables CSS | Tokens de diseño (`--paper`, `--ink`, `--signal`…) que cambian en modo oscuro sin duplicar clases |
+| Estilos | Tailwind CSS v4 + variables CSS | Tokens de diseño (`--paper`, `--ink`, `--signal`, `--panel`, `--maple`, `--oak`…) que cambian en modo oscuro sin duplicar clases. Fuentes: Inter Tight, Archivo (wordmark, eje de anchura) y JetBrains Mono |
 | Estado | Zustand | Selectores finos: cada tarjeta se suscribe solo a su elemento → arrastrar 1 tarjeta no re-renderiza 1000 |
 | Lienzo | **Motor propio DOM + transform CSS + SVG** | React Flow y Konva evaluados: React Flow modela grafos (nodos con *handles*), no columnas que apilan tarjetas ni flechas con extremos libres; Konva dibuja en `<canvas>` y obligaría a reimplementar texto enriquecido, inputs y accesibilidad. El DOM permite tarjetas con Tiptap, vídeo, inputs y selección de texto nativos |
 | Texto enriquecido | Tiptap 3 | Se monta **solo mientras se edita** una nota; en reposo se pinta HTML estático → tableros grandes ligeros |

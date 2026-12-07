@@ -24,8 +24,9 @@ Leyenda: ✅ hecho y probado · 🟡 hecho, prueba manual pendiente en hardware 
 - ✅ Inicio, carpetas, archivo, papelera
 - ✅ Estudio YouTube (pipeline + calendario) y ficha de vídeo
 - ✅ Exportar/importar/backups/restaurar
+- ✅ Rediseño visual v0.2 (catálogo de taller, inspirado en «Severn»): tokens, tipografías, inicio, lienzo, ficha de vídeo, Estudio, icono; claro y oscuro revisados con capturas; E2E en verde
 - ✅ Tauri: SQLite nativo, archivos en `$APPDATA`, CSP, iconos, `.deb`
-- 🟡 Instaladores Windows/macOS/AppImage: configurados (`targets: all`), deben generarse en cada sistema (`npm run desktop:build`)
+- ✅ Instaladores macOS/Windows/Linux generados por GitHub Actions (`.github/workflows/lienzo-desktop.yml`)
 - 🟡 Arrastrar archivos desde el escritorio en la app nativa (`dragDropEnabled: false` para usar el drop HTML5) — probado en navegador
 
 ## Pendiente inmediato

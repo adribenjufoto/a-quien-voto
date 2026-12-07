@@ -102,7 +102,7 @@ function SearchBody({ onClose }: { onClose: () => void }) {
               key={`${h.kind}-${h.id}`}
               onMouseEnter={() => setActive(i)}
               onClick={() => void go(h)}
-              className={cx('flex w-full items-start gap-3 rounded-[4px] px-3 py-2.5 text-left', i === active && 'bg-ink/[0.06]')}
+              className={cx('flex w-full items-start gap-3 rounded-none px-3 py-2.5 text-left', i === active && 'bg-ink/[0.06]')}
             >
               <span className="meta mt-0.5 w-20 shrink-0">{h.kind === 'board' ? 'Tablero' : TYPE_LABEL[h.type!]}</span>
               <span className="min-w-0 flex-1">
@@ -160,8 +160,8 @@ export function TemplatesDialog() {
             <div key={cat} className="mb-3">
               <div className="meta px-3 py-2">{cat}</div>
               {TEMPLATES.filter((x) => x.category === cat).map((x) => (
-                <button key={x.id} onClick={() => setSel(x.id)} onDoubleClick={() => void create()} className={cx('flex w-full items-center gap-3 rounded-[4px] px-3 py-2 text-left text-[13px]', sel === x.id ? 'bg-ink text-paper' : 'hover:bg-ink/[0.05]')}>
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: x.accent }} />
+                <button key={x.id} onClick={() => setSel(x.id)} onDoubleClick={() => void create()} className={cx('flex w-full items-center gap-3 rounded-none px-3 py-2 text-left text-[13px]', sel === x.id ? 'bg-ink text-paper' : 'hover:bg-ink/[0.05]')}>
+                  <span className="h-2 w-2 shrink-0 rounded-none" style={{ background: x.accent }} />
                   {x.name}
                 </button>
               ))}
@@ -172,7 +172,7 @@ export function TemplatesDialog() {
           <div className="meta">{t.category}</div>
           <div className="display mt-3 text-[48px] leading-[0.95]">{t.name}</div>
           <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-2">{t.description}</p>
-          <div className="mt-6 h-24 w-full rounded-[3px]" style={{ background: `linear-gradient(90deg, ${t.accent} 0 30%, var(--surface-2) 30% 100%)` }} />
+          <div className="mt-6 h-24 w-full rounded-none" style={{ background: `linear-gradient(90deg, ${t.accent} 0 30%, var(--surface-2) 30% 100%)` }} />
           <label className="mt-8 block">
             <span className="meta">Nombre</span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void create()} placeholder={t.name} className="field mt-1 text-[15px]" />
@@ -230,9 +230,9 @@ function SettingsBody() {
     <div className="scroll-thin max-h-[calc(80vh-70px)] overflow-y-auto">
       <section className="border-b border-rule px-6 py-5">
         <div className="meta mb-3">Apariencia</div>
-        <div className="inline-flex rounded-[4px] border border-rule p-0.5">
+        <div className="inline-flex rounded-none border border-rule p-0.5">
           {(['light', 'dark', 'system'] as Theme[]).map((t) => (
-            <button key={t} onClick={() => app.setTheme(t)} className={cx('h-7 rounded-[3px] px-3 text-[12px]', theme === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
+            <button key={t} onClick={() => app.setTheme(t)} className={cx('h-7 rounded-none px-3 text-[12px]', theme === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
               {{ light: 'Claro', dark: 'Oscuro', system: 'Sistema' }[t]}
             </button>
           ))}
@@ -285,7 +285,7 @@ function SettingsBody() {
           )}
         </p>
         {confirm && (
-          <div className="mb-3 flex items-center justify-between gap-3 rounded-[4px] border border-signal bg-signal-soft px-4 py-3">
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-none border border-signal bg-signal-soft px-4 py-3">
             <span className="text-[13px]">¿Reemplazar todos los datos por {confirm.startsWith('file:') ? `«${confirm.slice(5)}»` : 'esta copia'}?</span>
             <div className="flex gap-2">
               <Button

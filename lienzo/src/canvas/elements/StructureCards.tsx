@@ -39,7 +39,7 @@ export function TodoList({ items, onChange, mergeKey, focusLast }: { items: Todo
             aria-label={it.done ? 'Marcar como pendiente' : 'Marcar como hecha'}
             onClick={() => update(it.id, { done: !it.done })}
             className={cx(
-              'mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[3px] border transition-colors',
+              'mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-none border transition-colors',
               it.done ? 'border-ink bg-ink text-paper' : 'border-rule-2 hover:border-ink',
             )}
           >
@@ -128,12 +128,12 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
   const hex = accentHex(el.color)
   const collapsed = el.data.collapsed
   return (
-    <div className="relative rounded-[4px] border border-rule bg-paper-2/70 backdrop-blur-[1px]" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)' }}>
+    <div className="relative rounded-none border border-rule border-t-ink bg-paper-2/70 backdrop-blur-[1px]">
       <div className="flex items-center gap-1.5 px-3" style={{ height: COLUMN.header }}>
-        <button data-no-drag aria-label={collapsed ? 'Expandir columna' : 'Contraer columna'} onClick={() => updateData<'column'>(el.id, { collapsed: !collapsed })} className="-ml-1 flex h-6 w-6 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
+        <button data-no-drag aria-label={collapsed ? 'Expandir columna' : 'Contraer columna'} onClick={() => updateData<'column'>(el.id, { collapsed: !collapsed })} className="-ml-1 flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
           {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
         </button>
-        {hex && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: hex }} />}
+        {hex && <span className="h-2 w-2 shrink-0 rounded-none" style={{ background: hex }} />}
         {editing ? (
           <input
             autoFocus
@@ -147,7 +147,7 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
         ) : (
           <div className={cx('min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight', !el.data.title && 'text-ink-3')}>{el.data.title || 'Columna'}</div>
         )}
-        <span className="meta tabular-nums">{String(childIds.length).padStart(2, '0')}</span>
+        <span className="meta bracket tabular-nums !text-ink">{String(childIds.length).padStart(2, '0')}</span>
       </div>
       {!collapsed && (
         <div className="flex flex-col border-t border-rule" style={{ padding: COLUMN.pad, gap: COLUMN.gap, minHeight: COLUMN.minBody + COLUMN.pad * 2 }}>
@@ -166,7 +166,7 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
 }
 
 function DropLine({ static: st }: { static?: boolean }) {
-  return <div className={cx('h-[2px] rounded-full bg-signal', !st && 'absolute inset-x-0 -top-[6px]')} />
+  return <div className={cx('h-[2px] rounded-none bg-signal', !st && 'absolute inset-x-0 -top-[6px]')} />
 }
 
 // ------------------------------------------------------------------ board card
@@ -188,35 +188,41 @@ export function BoardCard({ el }: CardProps<'board'>) {
     }
   }, [el.data.boardId, revision])
   const { url } = useAssetUrl(preview.image)
-  const hex = accentHex(board?.color ?? el.color) ?? 'var(--ink)'
+  const hex = accentHex(board?.color ?? el.color)
   if (!board) return <div className="card meta p-4">Tablero no disponible</div>
   return (
     <div className="group/board">
-      <div className="card relative aspect-[4/3] w-full overflow-hidden" style={{ background: hex }}>
-        {url ? (
-          <img src={url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover opacity-90 mix-blend-luminosity" />
-        ) : (
-          <div className="absolute inset-0 grid grid-cols-3 gap-1 p-3 opacity-50">
-            {preview.types.map((t, i) => (
-              <div key={i} className={cx('rounded-[1px] bg-white/80', t === 'heading' && 'col-span-3 h-2', t === 'column' && 'row-span-2')} />
-            ))}
-          </div>
-        )}
-        <div className="absolute right-0 bottom-0 left-0 flex items-end justify-between p-2.5">
-          <span className="display text-[34px] leading-none text-white mix-blend-difference">{(board.title || 'T').slice(0, 1).toUpperCase()}</span>
-          <button
-            data-no-drag
-            title="Abrir tablero"
-            onClick={() => void useApp.getState().openBoard(board.id)}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition group-hover/board:opacity-100 hover:bg-black"
-          >
-            <ArrowUpRight size={14} />
-          </button>
+      <div className="card relative aspect-[4/3] w-full overflow-hidden">
+        {/* plan & elevation guides */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-ink/15" />
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-ink/15" />
+        <div className="absolute inset-x-[16%] inset-y-[20%] flex items-center justify-center overflow-hidden">
+          {url ? (
+            <img src={url} alt="" draggable={false} className="h-full w-full object-cover" />
+          ) : preview.types.length ? (
+            <div className="grid h-full w-full grid-cols-3 content-start gap-1 overflow-hidden p-1.5" style={{ background: hex ?? 'var(--oak)' }}>
+              {preview.types.map((t, i) => (
+                <div key={i} className={cx('h-3 border', hex ? 'border-black/40' : 'border-white/40', t === 'heading' && 'col-span-3 h-2', t === 'column' && 'row-span-2 h-[28px]')} />
+              ))}
+            </div>
+          ) : (
+            <div className="aspect-[3/4] h-full" style={{ background: hex ?? 'var(--oak)' }} />
+          )}
         </div>
+        <span className="meta absolute top-2 left-2.5">(Tablero)</span>
+        <span className="meta absolute right-2.5 bottom-2">{preview.count === 0 ? 'Vacío' : `${preview.count >= 40 ? '40+' : preview.count} el.`}</span>
+        <button
+          data-no-drag
+          title="Abrir tablero"
+          onClick={() => void useApp.getState().openBoard(board.id)}
+          className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center bg-ink text-paper opacity-0 transition group-hover/board:opacity-100"
+        >
+          <ArrowUpRight size={14} />
+        </button>
       </div>
-      <div className="mt-2 px-0.5">
-        <div className="truncate text-[14px] leading-tight font-semibold">{board.title || 'Sin título'}</div>
-        <div className="meta mt-0.5">{preview.count === 0 ? 'Vacío' : `${preview.count >= 40 ? '40+' : preview.count} elementos`}</div>
+      <div className="mt-1.5 flex items-baseline gap-2 border-t border-ink pt-1.5">
+        <span className="wordmark shrink-0 text-[13px]">{(board.title || 'T').slice(0, 1)}</span>
+        <span className="min-w-0 flex-1 truncate text-[14px] leading-tight font-semibold tracking-[-0.01em]">{board.title || 'Sin título'}</span>
       </div>
     </div>
   )

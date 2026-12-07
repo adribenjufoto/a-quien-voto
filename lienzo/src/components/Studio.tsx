@@ -55,13 +55,13 @@ export function StudioView({ tab }: { tab: 'pipeline' | 'calendar' }) {
     <div className="flex h-full flex-col">
       <div className="flex items-end justify-between gap-6 px-10 pt-10 pb-6">
         <div>
-          <div className="meta">Estudio · {items.length} vídeos · {published} publicados</div>
+          <div className="meta">(Estudio YouTube) · {items.length} vídeos · {published} publicados</div>
           <h1 className="display mt-2 text-[64px] leading-[0.92]">{tab === 'pipeline' ? 'Producción' : 'Calendario editorial'}</h1>
         </div>
         <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-[4px] border border-rule p-0.5">
+          <div className="inline-flex rounded-none border border-rule p-0.5">
             {(['pipeline', 'calendar'] as const).map((t) => (
-              <button key={t} onClick={() => void app.navigate({ kind: 'studio', tab: t })} className={cx('h-7 rounded-[3px] px-3 text-[12px]', tab === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
+              <button key={t} onClick={() => void app.navigate({ kind: 'studio', tab: t })} className={cx('h-7 rounded-none px-3 text-[12px]', tab === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
                 {t === 'pipeline' ? 'Pipeline' : 'Calendario'}
               </button>
             ))}
@@ -88,13 +88,13 @@ function VideoChip({ v, compact }: { v: VP; compact?: boolean }) {
         e.dataTransfer.effectAllowed = 'move'
       }}
       onClick={() => useApp.setState({ projectDrawer: { elementId: v.id, boardId: v.boardId } })}
-      className={cx('fade-in block w-full overflow-hidden rounded-[3px] bg-surface text-left shadow-card transition-all hover:-translate-y-px hover:shadow-lift', compact ? 'px-2 py-1.5' : '')}
+      className={cx('fade-in block w-full overflow-hidden rounded-none bg-surface text-left shadow-card transition-all hover:-translate-y-px hover:shadow-lift', compact ? 'px-2 py-1.5' : '')}
     >
       {!compact && url && <img src={url} alt="" className="aspect-video w-full object-cover" />}
       <div className={compact ? '' : 'p-3'}>
         {compact ? (
           <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: STATUS_META[v.data.status].hex }} />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-none" style={{ background: STATUS_META[v.data.status].hex }} />
             <span className="truncate text-[11px] font-medium">{v.data.title || 'Sin título'}</span>
           </div>
         ) : (
@@ -142,14 +142,19 @@ function Pipeline({ items }: { items: VP[] }) {
               const v = items.find((x) => x.id === e.dataTransfer.getData(DRAG))
               if (v && v.data.status !== s) void update(v, { status: s })
             }}
-            className={cx('flex w-[250px] shrink-0 flex-col rounded-[4px] border border-transparent transition-colors', over === s && 'border-signal bg-signal-soft')}
+            className={cx('flex w-[250px] shrink-0 flex-col rounded-none border border-transparent transition-colors', over === s && 'border-signal bg-signal-soft')}
           >
-            <div className="mb-3 border-t-2 pt-2" style={{ borderColor: STATUS_META[s].hex }}>
-              <div className="flex items-baseline justify-between">
-                <span className="meta">{STATUS_META[s].index}</span>
-                <span className="meta tabular-nums">{list.length}</span>
+            <div className="mb-3 border-t border-ink pt-2">
+              <div className="flex items-center justify-between">
+                <span className="meta flex items-center gap-1.5">
+                  <span className="h-2 w-2" style={{ background: STATUS_META[s].hex }} />
+                  F_{STATUS_META[s].index}
+                </span>
               </div>
-              <div className="display mt-1 text-[24px]">{STATUS_META[s].label}</div>
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <div className="display text-[24px]">{STATUS_META[s].label}</div>
+                <span className="display bracket text-[18px] tabular-nums">{String(list.length).padStart(2, '0')}</span>
+              </div>
             </div>
             <div className="scroll-thin flex-1 space-y-2 overflow-y-auto pb-4" data-scrollable>
               {list.map((v) => (
@@ -196,11 +201,11 @@ function Calendar({ items }: { items: VP[] }) {
     <div className="flex min-h-0 flex-1 gap-6 px-10 pb-8">
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="mb-3 flex items-center gap-3">
-          <button aria-label="Mes anterior" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-2 hover:bg-ink/[0.06]">
+          <button aria-label="Mes anterior" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex h-7 w-7 items-center justify-center rounded-none text-ink-2 hover:bg-ink/[0.06]">
             <ChevronLeft size={15} />
           </button>
           <div className="display w-56 text-[28px] capitalize">{month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</div>
-          <button aria-label="Mes siguiente" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-2 hover:bg-ink/[0.06]">
+          <button aria-label="Mes siguiente" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="flex h-7 w-7 items-center justify-center rounded-none text-ink-2 hover:bg-ink/[0.06]">
             <ChevronRight size={15} />
           </button>
           <Button onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Hoy</Button>
@@ -226,7 +231,7 @@ function Calendar({ items }: { items: VP[] }) {
                 onDoubleClick={() => void newIdea({ publishDate: key, status: 'scheduled' })}
                 className={cx('group/day flex min-h-0 flex-col gap-1 overflow-hidden border-r border-b border-rule p-1.5', !inMonth && 'bg-paper-2/60', over === key && 'bg-signal-soft')}
               >
-                <span className={cx('font-mono text-[11px]', key === today ? 'flex h-5 w-5 items-center justify-center rounded-full bg-signal text-white' : inMonth ? 'text-ink-2' : 'text-ink-3')}>{d.getDate()}</span>
+                <span className={cx('font-mono text-[11px]', key === today ? 'flex h-5 w-5 items-center justify-center rounded-none bg-signal text-white' : inMonth ? 'text-ink-2' : 'text-ink-3')}>{d.getDate()}</span>
                 {list.map((v) => (
                   <VideoChip key={v.id} v={v} compact />
                 ))}
@@ -240,10 +245,10 @@ function Calendar({ items }: { items: VP[] }) {
         onDragOver={allow('none')}
         onDragLeave={() => setOver(null)}
         onDrop={(e) => drop(e, null)}
-        className={cx('flex w-[240px] shrink-0 flex-col rounded-[4px] border border-transparent', over === 'none' && 'border-signal bg-signal-soft')}
+        className={cx('flex w-[240px] shrink-0 flex-col rounded-none border border-transparent', over === 'none' && 'border-signal bg-signal-soft')}
       >
         <div className="mb-3 border-t-2 border-ink pt-2">
-          <span className="meta">Sin fecha · {unscheduled.length}</span>
+          <span className="meta">(Sin fecha) <span className="bracket">{unscheduled.length}</span></span>
         </div>
         <div className="scroll-thin flex-1 space-y-2 overflow-y-auto" data-scrollable>
           {unscheduled.map((v) => (

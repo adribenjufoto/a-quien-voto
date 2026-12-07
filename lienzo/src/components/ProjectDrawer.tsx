@@ -93,11 +93,11 @@ export function ProjectDrawer() {
               <button
                 key={s}
                 onClick={() => save({ status: s })}
-                className={cx('flex h-12 flex-col items-start justify-between rounded-[3px] border px-2 py-1.5 text-left transition-colors', d.status === s ? 'border-ink bg-ink text-paper' : 'border-rule hover:border-ink-3')}
+                className={cx('flex h-12 flex-col items-start justify-between rounded-none border px-2 py-1.5 text-left transition-colors', d.status === s ? 'border-ink bg-ink text-paper' : 'border-rule hover:border-ink-3')}
               >
                 <span className="flex w-full items-center justify-between font-mono text-[9px] opacity-60">
                   {STATUS_META[s].index}
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_META[s].hex }} />
+                  <span className="h-1.5 w-1.5 rounded-none" style={{ background: STATUS_META[s].hex }} />
                 </span>
                 <span className="text-[11px] font-medium">{STATUS_META[s].label}</span>
               </button>
@@ -125,7 +125,7 @@ export function ProjectDrawer() {
         </Field>
 
         <Field label="Notas">
-          <AutoText value={d.notes} rows={3} placeholder="Ángulo, público, ideas sueltas…" onChange={(notes) => save({ notes }, 'notes')} className="min-h-[60px] rounded-[3px] border border-rule px-3 py-2 text-[13px] leading-relaxed focus:border-ink" />
+          <AutoText value={d.notes} rows={3} placeholder="Ángulo, público, ideas sueltas…" onChange={(notes) => save({ notes }, 'notes')} className="min-h-[60px] rounded-none border border-rule px-3 py-2 text-[13px] leading-relaxed focus:border-ink" />
         </Field>
 
         <Field label="Referencias y recursos">
@@ -255,13 +255,13 @@ function Thumbnail({ assetId, onChange }: { assetId: string | null; onChange: (i
   }
   if (!url)
     return (
-      <button onClick={pick} className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-[3px] border border-dashed border-rule-2 text-ink-3 transition-colors hover:border-ink hover:text-ink">
+      <button onClick={pick} className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-none border border-dashed border-rule-2 text-ink-3 transition-colors hover:border-ink hover:text-ink">
         <ImagePlus size={20} strokeWidth={1.5} />
         <span className="meta">Miniatura</span>
       </button>
     )
   return (
-    <div className="group/th relative aspect-video w-full overflow-hidden rounded-[3px] bg-paper-2 shadow-card">
+    <div className="group/th relative aspect-video w-full overflow-hidden rounded-none bg-paper-2 shadow-card">
       <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute right-2 bottom-2 flex gap-1 opacity-0 transition group-hover/th:opacity-100">
         <Button variant="primary" onClick={pick}>

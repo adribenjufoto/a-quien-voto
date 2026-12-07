@@ -41,7 +41,7 @@ export const Minimap = memo(function Minimap() {
 
   if (!open)
     return (
-      <button title="Mostrar minimapa" onClick={() => setOpen(true)} className="absolute right-4 bottom-4 z-20 flex h-9 w-9 items-center justify-center rounded-[5px] border border-rule bg-surface text-ink-2 shadow-card hover:text-ink">
+      <button title="Mostrar minimapa" onClick={() => setOpen(true)} className="absolute right-4 bottom-4 z-20 flex h-9 w-9 items-center justify-center rounded-none border border-rule bg-surface text-ink-2 shadow-card hover:text-ink">
         <MapIcon size={15} />
       </button>
     )
@@ -65,8 +65,8 @@ export const Minimap = memo(function Minimap() {
   }
 
   return (
-    <div className="group/mm absolute right-4 bottom-4 z-20 overflow-hidden rounded-[5px] border border-rule bg-surface/90 shadow-card backdrop-blur" onPointerDown={(e) => e.stopPropagation()}>
-      <button title="Ocultar minimapa" onClick={() => setOpen(false)} className="absolute top-1 right-1 z-10 flex h-5 w-5 items-center justify-center rounded-[3px] text-ink-3 opacity-0 transition group-hover/mm:opacity-100 hover:text-ink">
+    <div className="group/mm absolute right-4 bottom-4 z-20 overflow-hidden rounded-none border border-rule bg-surface/90 shadow-card backdrop-blur" onPointerDown={(e) => e.stopPropagation()}>
+      <button title="Ocultar minimapa" onClick={() => setOpen(false)} className="absolute top-1 right-1 z-10 flex h-5 w-5 items-center justify-center rounded-none text-ink-3 opacity-0 transition group-hover/mm:opacity-100 hover:text-ink">
         <X size={12} />
       </button>
       <svg width={W} height={H} onPointerDown={goto} className="block cursor-crosshair">

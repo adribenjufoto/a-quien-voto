@@ -63,7 +63,7 @@ export const colorPicker = (current: string | null, onPick: (c: string | null) =
           onPick(null)
           close()
         }}
-        className="h-5 w-5 rounded-full border border-rule-2 bg-surface"
+        className="h-5 w-5 rounded-none border border-rule-2 bg-surface"
         style={{ backgroundImage: 'linear-gradient(135deg, transparent 45%, var(--signal) 45%, var(--signal) 55%, transparent 55%)' }}
       />
       {ACCENTS.map((a) => (
@@ -74,7 +74,7 @@ export const colorPicker = (current: string | null, onPick: (c: string | null) =
             onPick(a.id)
             close()
           }}
-          className="h-5 w-5 rounded-full transition-transform hover:scale-110"
+          className="h-5 w-5 rounded-none transition-transform hover:scale-110"
           style={{ background: a.hex, outline: current === a.id ? '2px solid var(--ink)' : undefined, outlineOffset: 2 }}
         />
       ))}

@@ -24,7 +24,7 @@ const ideaBank: Template = {
   name: 'Banco de ideas',
   description: 'Captura ideas de vídeo y hazlas avanzar de la bandeja a producción.',
   category: 'YouTube',
-  accent: '#e8b04b',
+  accent: '#d4b27f',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'sand')
     tb.heading(b, 0, -150, 'Banco de ideas', 1, 900)
@@ -44,7 +44,7 @@ const scriptTpl: Template = {
   name: 'Escritura de guion',
   description: 'Estructura de guion en bloques: hook, promesa, desarrollo, clímax y llamada a la acción.',
   category: 'YouTube',
-  accent: '#9a86d6',
+  accent: '#8a85a3',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'violet')
     tb.heading(b, 0, -140, 'Guion', 1, 900)
@@ -73,7 +73,7 @@ const researchTpl: Template = {
   name: 'Investigación y documentación',
   description: 'Fuentes, datos clave, citas y preguntas abiertas en un solo tablero.',
   category: 'YouTube',
-  accent: '#5fa8d3',
+  accent: '#7b95a6',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'sky')
     tb.heading(b, 0, -140, 'Investigación', 1, 900)
@@ -92,7 +92,7 @@ const storyboardTpl: Template = {
   name: 'Storyboard',
   description: 'Secuencia de planos con descripción, audio y duración; añade imágenes a cada plano.',
   category: 'YouTube',
-  accent: '#e07a5f',
+  accent: '#b4684a',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'coral')
     tb.heading(b, 0, -140, 'Storyboard', 1, 900)
@@ -116,7 +116,7 @@ const thumbnailTpl: Template = {
   name: 'Diseño de miniaturas',
   description: 'Referencias, conceptos, texto y paleta para diseñar miniaturas que se lean en el móvil.',
   category: 'YouTube',
-  accent: '#a3a65b',
+  accent: '#9c9161',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'olive')
     tb.heading(b, 0, -140, 'Miniatura', 1, 900)
@@ -124,7 +124,7 @@ const thumbnailTpl: Template = {
     tb.column(b, COL, 0, 'Conceptos', [['note', { html: p('<strong>Emoción:</strong> ', '<strong>Elemento principal:</strong> ', '<strong>Contraste:</strong> ') }]])
     tb.column(b, COL * 2, 0, 'Texto (≤ 4 palabras)', [])
     tb.column(b, COL * 3, 0, 'Versiones', [])
-    const sw = ['#1f1d1a', '#f4efe6', '#e8b04b', '#e07a5f']
+    const sw = ['#131316', '#e4e2dd', '#d4b27f', '#b4684a']
     sw.forEach((hex, i) => tb.el(b, 'swatch', COL * 4 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
     tb.todo(b, COL * 4, 360, 'Revisión final', ['Se lee a 160 px de ancho', 'Una sola idea visual', 'Contraste con la interfaz de YouTube (claro y oscuro)', 'Coherente con el título, sin repetirlo', 'Cara/expresión visible si aplica'], { w: 300 })
     return b
@@ -136,7 +136,7 @@ const calendarTpl: Template = {
   name: 'Calendario editorial',
   description: 'Las próximas cuatro semanas en columnas. Combínalo con la vista Calendario del Estudio.',
   category: 'YouTube',
-  accent: '#7d8590',
+  accent: '#6d6e72',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'slate')
     tb.heading(b, 0, -140, 'Calendario editorial', 1, 900)
@@ -159,7 +159,7 @@ const pipelineTpl: Template = {
   name: 'Seguimiento de producción',
   description: 'Una columna por estado: Idea → Publicado. Mueve proyectos de vídeo entre columnas.',
   category: 'YouTube',
-  accent: '#d67ba8',
+  accent: '#c3958a',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'rose')
     tb.heading(b, 0, -140, 'Producción', 1, 900)
@@ -174,7 +174,7 @@ const strategyTpl: Template = {
   name: 'Estrategia de contenido',
   description: 'Audiencia, pilares, formatos, objetivos y métricas del canal.',
   category: 'YouTube',
-  accent: '#7fb08a',
+  accent: '#8b9a7c',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'sage')
     tb.heading(b, 0, -160, 'Estrategia de contenido', 1, 1000)
@@ -199,7 +199,7 @@ const videoPlanTpl: Template = {
   name: 'Planificación de vídeo',
   description: 'Un vídeo completo: ficha de proyecto, títulos, hooks, recursos y subtableros de guion, investigación, storyboard y miniatura.',
   category: 'YouTube',
-  accent: '#e8b04b',
+  accent: '#d4b27f',
   build(tb, parentId, title, opts) {
     const b = tb.board(title, parentId, 'sand')
     tb.heading(b, 0, -160, title, 1, 900)
@@ -224,7 +224,7 @@ const channelTpl: Template = {
   name: 'Canal de YouTube (completo)',
   description: 'Proyecto raíz con estrategia, banco de ideas, calendario y producción conectados.',
   category: 'YouTube',
-  accent: '#1f1d1a',
+  accent: '#131316',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, null)
     tb.heading(b, 0, -160, title, 1, 900)
@@ -243,7 +243,7 @@ const moodboardTpl: Template = {
   name: 'Moodboard',
   description: 'Lienzo editorial para referencias visuales, paleta y notas de dirección de arte.',
   category: 'General',
-  accent: '#d67ba8',
+  accent: '#c3958a',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'rose')
     tb.heading(b, 0, -140, title, 1, 900)
@@ -251,7 +251,7 @@ const moodboardTpl: Template = {
     tb.note(b, 0, 0, p('<strong>Tono:</strong> ', '<strong>Palabras clave:</strong> ', '<strong>Evitar:</strong> '), { w: 280 })
     tb.column(b, 320, 0, 'Referencias', [], { w: 300 })
     tb.column(b, 660, 0, 'Texturas y tipografía', [], { w: 240 })
-    ;['#1f1d1a', '#f4efe6', '#d67ba8', '#7fb08a'].forEach((hex, i) => tb.el(b, 'swatch', 940 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
+    ;['#131316', '#e4e2dd', '#c3958a', '#8b9a7c'].forEach((hex, i) => tb.el(b, 'swatch', 940 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
     return b
   },
 }
@@ -261,7 +261,7 @@ const personalTpl: Template = {
   name: 'Proyecto personal',
   description: 'Objetivo, próximos pasos, notas e inspiración para cualquier proyecto.',
   category: 'General',
-  accent: '#5fa8d3',
+  accent: '#7b95a6',
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'sky')
     tb.heading(b, 0, -140, title, 1, 900)

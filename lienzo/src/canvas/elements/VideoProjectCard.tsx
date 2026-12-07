@@ -1,4 +1,4 @@
-import { CalendarDays, ListChecks, PanelRightOpen } from 'lucide-react'
+import { ListChecks, PanelRightOpen } from 'lucide-react'
 import { STATUS_META } from '../../model/factory'
 import { VIDEO_STATUSES, type VideoStatus } from '../../model/types'
 import { useAssetUrl } from '../../lib/hooks'
@@ -21,15 +21,14 @@ export function StatusPill({ status, onPick }: { status: VideoStatus; onPick?: (
           r.bottom + 4,
           VIDEO_STATUSES.map((s) => ({
             label: `${STATUS_META[s].index}  ${STATUS_META[s].label}`,
-            icon: <span className="block h-2 w-2 rounded-full" style={{ background: STATUS_META[s].hex }} />,
+            icon: <span className="block h-2 w-2 rounded-none" style={{ background: STATUS_META[s].hex }} />,
             onSelect: () => onPick(s),
           })),
         )
       }}
-      className="inline-flex h-6 items-center gap-1.5 rounded-full border border-rule px-2.5 font-mono text-[10px] tracking-[0.06em] text-ink uppercase transition-colors enabled:hover:border-ink"
+      className="inline-flex h-7 items-center gap-2 rounded-none bg-ink px-3 text-[11.5px] font-medium text-paper transition-opacity enabled:hover:opacity-85"
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.hex }} />
-      <span className="text-ink-3">{m.index}</span>
+      <span className="h-2 w-2 rounded-none" style={{ background: m.hex }} />
       {m.label}
     </button>
   )
@@ -46,47 +45,48 @@ export function VideoProjectCard({ el }: CardProps<'videoProject'>) {
   const stage = VIDEO_STATUSES.indexOf(d.status)
   return (
     <div className="card relative overflow-hidden">
-      {url ? (
-        <div className="relative aspect-video w-full bg-paper-2">
+      <div className="flex items-center justify-between px-3.5 pt-3">
+        <span className="meta">(Vídeo) · Fase {m.index}/08</span>
+        <button
+          data-no-drag
+          title="Abrir ficha del vídeo"
+          onClick={() => useApp.setState({ projectDrawer: { elementId: el.id, boardId: el.boardId } })}
+          className="-mr-1.5 flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
+        >
+          <PanelRightOpen size={14} />
+        </button>
+      </div>
+      <div className="flex items-start justify-between gap-3 px-3.5 pt-2">
+        <div className="display min-w-0 text-[26px] break-words">{d.title || <span className="text-ink-3">Vídeo sin título</span>}</div>
+        <span className="display bracket shrink-0 text-[26px]">{m.index}</span>
+      </div>
+      {url && (
+        <div className="relative mx-3.5 mt-3 aspect-video bg-paper-2">
           <img src={url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
         </div>
-      ) : (
-        <div className="h-[3px] w-full" style={{ background: m.hex }} />
       )}
-      <div className="p-4">
-        <div className="flex items-center justify-between gap-2">
-          <StatusPill status={d.status} onPick={(status) => updateData<'videoProject'>(el.id, { status })} />
-          <button
-            data-no-drag
-            title="Abrir ficha del vídeo"
-            onClick={() => useApp.setState({ projectDrawer: { elementId: el.id, boardId: el.boardId } })}
-            className="flex h-6 w-6 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
-          >
-            <PanelRightOpen size={14} />
-          </button>
-        </div>
-        <div className="display mt-3 text-[26px] break-words">{d.title || <span className="text-ink-3">Vídeo sin título</span>}</div>
-        {d.hooks[0] && <div className="mt-2 border-l-2 border-signal pl-2.5 text-[12px] leading-snug text-ink-2 italic">“{d.hooks[0]}”</div>}
-        {/* Production stage ruler: 8 ticks, filled up to the current status */}
-        <div className="mt-4 flex gap-[3px]">
-          {VIDEO_STATUSES.map((s, i) => (
-            <div key={s} className="h-[3px] flex-1 rounded-full" style={{ background: i <= stage ? m.hex : 'var(--rule)' }} />
-          ))}
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {formatPublish(d.publishDate) && (
-            <span className="meta inline-flex items-center gap-1">
-              <CalendarDays size={11} /> {formatPublish(d.publishDate)}
-            </span>
-          )}
-          {d.tasks.length > 0 && (
-            <span className="meta inline-flex items-center gap-1">
-              <ListChecks size={11} /> {done}/{d.tasks.length}
-            </span>
-          )}
-          {d.altTitles.length > 0 && <span className="meta">{d.altTitles.length} títulos alt.</span>}
-          {d.links.length > 0 && <span className="meta">{d.links.length} refs.</span>}
-        </div>
+      {d.hooks[0] && <div className="mx-3.5 mt-3 border-l border-ink pl-2.5 text-[12.5px] leading-snug font-medium tracking-[-0.01em] text-ink-2">“{d.hooks[0]}”</div>}
+      {/* Production stage ruler: 8 ticks, filled up to the current status */}
+      <div className="mx-3.5 mt-4 flex gap-[3px]">
+        {VIDEO_STATUSES.map((s, i) => (
+          <div key={s} className="h-[6px] flex-1 border border-ink/25" style={{ background: i <= stage ? 'var(--ink)' : 'transparent', borderColor: i <= stage ? 'var(--ink)' : undefined }} />
+        ))}
+      </div>
+      <div className="mx-3.5 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        {d.tasks.length > 0 && (
+          <span className="meta inline-flex items-center gap-1">
+            <ListChecks size={11} /> {done}/{d.tasks.length}
+          </span>
+        )}
+        {d.altTitles.length > 0 && <span className="meta">{d.altTitles.length} títulos alt.</span>}
+        {d.links.length > 0 && <span className="meta">{d.links.length} refs.</span>}
+      </div>
+      <div className="mt-3 flex items-end justify-between gap-2 border-t border-rule px-3.5 py-2.5">
+        <span className="text-[11px] leading-tight font-medium">
+          <span className="block text-ink-3">Publicación</span>
+          {formatPublish(d.publishDate) ?? 'Sin fecha'}
+        </span>
+        <StatusPill status={d.status} onPick={(status) => updateData<'videoProject'>(el.id, { status })} />
       </div>
     </div>
   )

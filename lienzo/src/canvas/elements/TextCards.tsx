@@ -12,7 +12,7 @@ const stopEditing = () => useBoard.getState().setEditing(null)
 export function ColorTab({ color }: { color: string | null }) {
   const hex = accentHex(color)
   if (!hex) return null
-  return <div className="absolute inset-x-0 top-0 h-[3px] rounded-t-[3px]" style={{ background: hex }} />
+  return <div className="absolute top-0 left-0 h-[5px] w-10" style={{ background: hex }} />
 }
 
 export function NoteCard({ el, editing }: CardProps<'note'>) {
@@ -66,9 +66,9 @@ export function AutoText({ value, onChange, className, placeholder, autoFocus, o
 }
 
 const HEADING_CLASS = {
-  1: 'display text-[64px] leading-[0.98]',
-  2: 'display text-[40px] leading-[1.02]',
-  3: 'font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-ink-2',
+  1: 'display text-[64px] leading-[0.94]',
+  2: 'display text-[40px] leading-[0.98]',
+  3: 'text-[12px] font-medium text-ink-2 before:content-["("] after:content-[")"]',
 } as const
 
 export function HeadingCard({ el, editing }: CardProps<'heading'>) {

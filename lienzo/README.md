@@ -2,7 +2,7 @@
 
 **Tu mesa de trabajo visual, privada y local.** Una alternativa personal a Milanote para organizar ideas, proyectos, guiones, referencias visuales y vídeos de YouTube en un lienzo infinito. Sin cuentas, sin servidores, sin telemetría: todo se guarda en tu ordenador.
 
-> Identidad visual propia: papel cálido y tinta, tipografía editorial (Instrument Serif + Inter Tight + JetBrains Mono), retícula fina de puntos y un único color de señal (bermellón). Inspirada en el diseño editorial, el estilo suizo y los moodboards de dirección de arte.
+> Identidad visual de catálogo de taller: papel gris piedra, tinta y paneles casi negros, tonos de madera (arce y roble), grotesca compacta para titulares (Inter Tight), wordmark extendido (Archivo), esquinas rectas, filetes finos e índices entre corchetes `[06]`. Inspirada en el proyecto «Severn» (Behance), el estilo suizo y el dibujo técnico de planta y alzado.
 
 ## Qué puedes hacer
 

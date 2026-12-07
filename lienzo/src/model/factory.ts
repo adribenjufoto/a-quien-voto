@@ -32,7 +32,7 @@ export const defaultData = <T extends ElementType>(type: T): ElementDataMap[T] =
     heading: { text: '', level: 1 },
     divider: { label: '' },
     code: { code: '', language: 'text' },
-    swatch: { hex: '#e8b04b', name: '' },
+    swatch: { hex: '#d4b27f', name: '' },
     videoProject: {
       title: '',
       status: 'idea',
@@ -120,14 +120,14 @@ export function makeConnection(boardId: string, from: Connection['from'], to: Co
 }
 
 export const STATUS_META: Record<VideoStatus, { label: string; hex: string; index: string }> = {
-  idea: { label: 'Idea', hex: '#e8b04b', index: '01' },
-  research: { label: 'Investigación', hex: '#5fa8d3', index: '02' },
-  script: { label: 'Guion', hex: '#9a86d6', index: '03' },
-  recording: { label: 'Grabación', hex: '#e07a5f', index: '04' },
-  editing: { label: 'Edición', hex: '#d67ba8', index: '05' },
-  thumbnail: { label: 'Miniatura', hex: '#a3a65b', index: '06' },
-  scheduled: { label: 'Programado', hex: '#7d8590', index: '07' },
-  published: { label: 'Publicado', hex: '#7fb08a', index: '08' },
+  idea: { label: 'Idea', hex: '#d4b27f', index: '01' },
+  research: { label: 'Investigación', hex: '#7b95a6', index: '02' },
+  script: { label: 'Guion', hex: '#8a85a3', index: '03' },
+  recording: { label: 'Grabación', hex: '#b4684a', index: '04' },
+  editing: { label: 'Edición', hex: '#c3958a', index: '05' },
+  thumbnail: { label: 'Miniatura', hex: '#9c9161', index: '06' },
+  scheduled: { label: 'Programado', hex: '#6d6e72', index: '07' },
+  published: { label: 'Publicado', hex: '#8b9a7c', index: '08' },
 }
 
 export const TYPE_LABEL: Record<ElementType, string> = {

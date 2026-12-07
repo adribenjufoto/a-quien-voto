@@ -38,7 +38,7 @@ function MenuList({ items, x, y, onClose, sub }: { items: MenuItem[]; x: number;
     <div
       ref={ref}
       role="menu"
-      className="pop-in fixed z-[60] min-w-[210px] rounded-[5px] border border-rule bg-surface py-1 shadow-pop"
+      className="pop-in fixed z-[60] min-w-[210px] rounded-none border border-rule bg-surface py-1 shadow-pop"
       style={{ left: pos.x, top: pos.y }}
       onMouseDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
@@ -49,7 +49,7 @@ function MenuList({ items, x, y, onClose, sub }: { items: MenuItem[]; x: number;
         if (it.kind === 'submenu')
           return (
             <div key={i} className="relative" onMouseEnter={() => setOpenSub(i)} onMouseLeave={() => setOpenSub(null)}>
-              <div className={cx('mx-1 flex h-8 items-center gap-2.5 rounded-[3px] px-2.5 text-[13px] text-ink', openSub === i && 'bg-ink/[0.06]')}>
+              <div className={cx('mx-1 flex h-8 items-center gap-2.5 rounded-none px-2.5 text-[13px] text-ink', openSub === i && 'bg-ink/[0.06]')}>
                 <span className="w-4 text-ink-3">{it.icon}</span>
                 <span className="flex-1">{it.label}</span>
                 <ChevronRight size={13} className="text-ink-3" />
@@ -63,7 +63,7 @@ function MenuList({ items, x, y, onClose, sub }: { items: MenuItem[]; x: number;
             role="menuitem"
             disabled={it.disabled}
             className={cx(
-              'mx-1 flex h-8 w-[calc(100%-8px)] items-center gap-2.5 rounded-[3px] px-2.5 text-left text-[13px] hover:bg-ink/[0.06] disabled:opacity-40',
+              'mx-1 flex h-8 w-[calc(100%-8px)] items-center gap-2.5 rounded-none px-2.5 text-left text-[13px] hover:bg-ink/[0.06] disabled:opacity-40',
               it.danger ? 'text-signal' : 'text-ink',
             )}
             onClick={() => {

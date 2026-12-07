@@ -18,7 +18,7 @@ function Toasts() {
   return (
     <div className="pointer-events-none fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 flex-col items-center gap-2" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={cx('pop-in pointer-events-auto max-w-md rounded-[5px] px-4 py-2.5 text-[13px] shadow-pop', t.kind === 'error' ? 'bg-signal text-white' : 'bg-ink text-paper')}>
+        <div key={t.id} className={cx('pop-in pointer-events-auto max-w-md rounded-none px-4 py-2.5 text-[13px] shadow-pop', t.kind === 'error' ? 'bg-signal text-white' : 'bg-ink text-paper')}>
           {t.text}
         </div>
       ))}
@@ -97,7 +97,7 @@ export default function App() {
         <div className="max-w-lg">
           <div className="meta">Error al iniciar</div>
           <div className="display mt-3 text-[44px]">No se pudo abrir la base de datos.</div>
-          <pre className="mt-4 rounded-[4px] bg-surface-2 p-3 font-mono text-[12px] whitespace-pre-wrap text-ink-2">{fatal}</pre>
+          <pre className="mt-4 rounded-none bg-surface-2 p-3 font-mono text-[12px] whitespace-pre-wrap text-ink-2">{fatal}</pre>
           <p className="mt-3 text-[13px] text-ink-3">Tus datos no se han modificado. Cierra y vuelve a abrir la aplicación; si el problema persiste, restaura una copia desde la carpeta de copias de seguridad.</p>
         </div>
       </div>

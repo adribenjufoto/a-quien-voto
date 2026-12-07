@@ -50,10 +50,10 @@ export function boardMenu(b: Board, onRename?: () => void): MenuItem[] {
 
 function NavItem({ icon, label, active, onClick, count, shortcut }: { icon: React.ReactNode; label: string; active?: boolean; onClick: () => void; count?: number; shortcut?: string }) {
   return (
-    <button onClick={onClick} className={cx('flex h-8 w-full items-center gap-2.5 rounded-[4px] px-2 text-[13px] transition-colors', active ? 'bg-ink/[0.07] font-medium text-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink')}>
+    <button onClick={onClick} className={cx('relative flex h-8 w-full items-center gap-2.5 rounded-none px-2 text-[13px] transition-colors', active ? 'bg-surface font-medium text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink')}>
       <span className="flex w-4 justify-center text-ink-3">{icon}</span>
       <span className="flex-1 text-left">{label}</span>
-      {count !== undefined && count > 0 && <span className="meta">{count}</span>}
+      {count !== undefined && count > 0 && <span className="meta bracket">{count}</span>}
       {shortcut && <span className="font-mono text-[10px] text-ink-3">{shortcut}</span>}
     </button>
   )
@@ -92,8 +92,8 @@ function TreeItem({ b, depth, childrenOf, activeId }: { b: Board; depth: number;
           useMenu.getState().open(e.clientX, e.clientY, boardMenu(b, () => setRenaming(true)))
         }}
         className={cx(
-          'group/ti flex h-[30px] items-center gap-1 rounded-[4px] pr-1.5 text-[13px] transition-colors',
-          active ? 'bg-ink/[0.07] font-medium text-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink',
+          'group/ti relative flex h-[30px] items-center gap-1 rounded-none pr-1.5 text-[13px] transition-colors',
+          active ? 'bg-surface font-medium text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink',
           dropping && 'ring-1 ring-signal',
         )}
         style={{ paddingLeft: 4 + depth * 14 }}
@@ -104,14 +104,14 @@ function TreeItem({ b, depth, childrenOf, activeId }: { b: Board; depth: number;
             e.stopPropagation()
             app.setExpanded(b.id, !expanded)
           }}
-          className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] text-ink-3 hover:text-ink', !kids.length && 'invisible')}
+          className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-none text-ink-3 hover:text-ink', !kids.length && 'invisible')}
         >
           <ChevronRight size={12} className={cx('transition-transform duration-150', expanded && 'rotate-90')} />
         </button>
         {b.kind === 'folder' ? (
           <Folder size={13} className="shrink-0 text-ink-3" style={hex ? { color: hex } : undefined} />
         ) : (
-          <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: hex ?? 'var(--rule-2)' }} />
+          <span className="h-2 w-2 shrink-0 rounded-none" style={{ background: hex ?? 'var(--rule-2)' }} />
         )}
         {renaming ? (
           <input
@@ -126,7 +126,7 @@ function TreeItem({ b, depth, childrenOf, activeId }: { b: Board; depth: number;
               if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
               if (e.key === 'Escape') setRenaming(false)
             }}
-            className="ml-1 min-w-0 flex-1 rounded-[2px] bg-surface px-1 outline-none ring-1 ring-ink"
+            className="ml-1 min-w-0 flex-1 rounded-none bg-surface px-1 outline-none ring-1 ring-ink"
           />
         ) : (
           <span className="ml-1 min-w-0 flex-1 truncate" onDoubleClick={() => setRenaming(true)}>
@@ -182,17 +182,17 @@ export function Sidebar() {
 
   return (
     <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-rule bg-paper-2/60">
-      <div className="flex h-14 items-center justify-between px-4">
-        <button onClick={() => go({ kind: 'home' })} className="flex items-baseline gap-2">
-          <span className="display text-[26px] leading-none">Lienzo</span>
-          <span className="meta translate-y-[-2px]">v0.1</span>
+      <div className="flex h-14 items-center justify-between border-b border-rule pr-2 pl-4">
+        <button onClick={() => go({ kind: 'home' })} className="flex items-end gap-2" title="Inicio">
+          <span className="wordmark text-[19px]">Lienzo</span>
+          <span className="meta leading-none">(v{__APP_VERSION__})</span>
         </button>
         <IconButton label={`Ocultar barra lateral (${mod}\\)`} onClick={() => app.setSidebar(false)}>
           <PanelLeftClose size={15} />
         </IconButton>
       </div>
 
-      <div className="space-y-0.5 px-2">
+      <div className="space-y-0.5 px-2 pt-2">
         <NavItem icon={<Search size={14} />} label="Buscar" shortcut={`${mod}K`} onClick={() => app.setDialog('search')} />
         <NavItem icon={<Home size={14} />} label="Inicio" active={view.kind === 'home'} onClick={() => go({ kind: 'home' })} />
         <NavItem icon={<Clapperboard size={14} />} label="Estudio YouTube" active={view.kind === 'studio'} onClick={() => go({ kind: 'studio', tab: 'pipeline' })} />
@@ -209,7 +209,7 @@ export function Sidebar() {
         {recents.length > 0 && (
           <Section title="Recientes">
             {recents.map((b) => (
-              <NavItem key={b.id} icon={<span className="h-1.5 w-1.5 rounded-full" style={{ background: accentHex(b.color) ?? 'var(--rule-2)' }} />} label={b.title || 'Sin título'} active={activeId === b.id} onClick={() => void app.openBoard(b.id)} />
+              <NavItem key={b.id} icon={<span className="h-1.5 w-1.5 rounded-none" style={{ background: accentHex(b.color) ?? 'var(--rule-2)' }} />} label={b.title || 'Sin título'} active={activeId === b.id} onClick={() => void app.openBoard(b.id)} />
             ))}
           </Section>
         )}
@@ -225,10 +225,10 @@ export function Sidebar() {
             const id = e.dataTransfer.getData(DRAG_BOARD)
             if (id) void app.moveBoard(id, null)
           }}
-          className={cx('mt-3 mb-1 flex items-center justify-between rounded-[3px] px-2', dropRoot && 'ring-1 ring-signal')}
+          className={cx('mt-3 mb-1 flex items-center justify-between rounded-none px-2', dropRoot && 'ring-1 ring-signal')}
         >
-          <span className="meta">Proyectos</span>
-          <button aria-label="Nuevo" title="Nuevo proyecto, carpeta o plantilla" onClick={newMenu} className="flex h-6 w-6 items-center justify-center rounded-[3px] text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
+          <span className="meta">(Proyectos) <span className="bracket">{String(roots.length).padStart(2, '0')}</span></span>
+          <button aria-label="Nuevo" title="Nuevo proyecto, carpeta o plantilla" onClick={newMenu} className="flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
             <Plus size={14} />
           </button>
         </div>
@@ -250,7 +250,7 @@ export function Sidebar() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-3">
-      <div className="meta mb-1 px-2">{title}</div>
+      <div className="meta mb-1 px-2">({title})</div>
       <div className="space-y-0.5">{children}</div>
     </div>
   )
