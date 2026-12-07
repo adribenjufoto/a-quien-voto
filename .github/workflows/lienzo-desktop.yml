@@ -81,11 +81,11 @@ jobs:
           set -e
           V=$(node -p "require('./lienzo/package.json').version")
           mkdir out
-          cp_one() { f=$(ls $1 2>/dev/null | head -1); [ -n "$f" ] && cp "$f" "out/$2" || echo "falta $1"; }
-          cp_one 'dist/lienzo-macos/*.dmg' Lienzo-mac.dmg
-          cp_one 'dist/lienzo-windows/*.exe' Lienzo-windows.exe
-          cp_one 'dist/lienzo-linux/*.AppImage' Lienzo-linux.AppImage
-          cp_one 'dist/lienzo-linux/*.deb' Lienzo-linux.deb
+          cp_one() { f=$(find "dist/$1" -name "$2" -type f 2>/dev/null | head -1); [ -n "$f" ] && cp "$f" "out/$3" || echo "falta $1/$2"; }
+          cp_one lienzo-macos '*.dmg' Lienzo-mac.dmg
+          cp_one lienzo-windows '*.exe' Lienzo-windows.exe
+          cp_one lienzo-linux '*.AppImage' Lienzo-linux.AppImage
+          cp_one lienzo-linux '*.deb' Lienzo-linux.deb
           [ -n "$(ls out)" ] || { echo "No hay instaladores"; exit 1; }
           git tag -f lienzo-latest
           git push -f origin refs/tags/lienzo-latest
