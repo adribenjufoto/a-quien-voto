@@ -44,7 +44,7 @@ export function useVideoProjects() {
 }
 
 /** The folder where new video projects are created (made on demand, remembered by id). */
-async function videosFolder(): Promise<string> {
+export async function videosFolder(): Promise<string> {
   const app = useApp.getState()
   const saved = await app.repo!.getSetting<string | null>('videosFolderId', null)
   const existing = saved ? app.boards[saved] : null
@@ -55,9 +55,9 @@ async function videosFolder(): Promise<string> {
 }
 
 /** Creates a complete video project (ficha + sections) and returns its root board id. */
-export async function createVideoProject(title: string): Promise<string> {
+export async function createVideoProject(title: string, seriesId?: string | null): Promise<string> {
   const tpl = TEMPLATES.find((t) => t.id === 'video-plan')!
-  const parent = await videosFolder()
+  const parent = seriesId ?? (await videosFolder())
   return applyTemplate(tpl, parent, title.trim() || 'Vídeo sin título')
 }
 
@@ -85,8 +85,8 @@ export const PRIORITIES: { id: VideoPriority; label: string; hint: string; color
 ]
 export const priorityMeta = (p: VideoPriority | null | undefined) => PRIORITIES.find((x) => x.id === p) ?? null
 
-/** Manual order first (as dragged in the Studio), then newest. */
-export const byOrder = (a: VP, b: VP) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || b.createdAt - a.createdAt
+/** Manual order (as dragged in the Studio); new, never-ordered ideas first, newest on top. */
+export const byOrder = (a: VP, b: VP) => (a.data.order ?? -1) - (b.data.order ?? -1) || b.createdAt - a.createdAt
 
 /** Writes several video cards at once (open board through `apply`, the rest in one batch). */
 async function saveMany(list: VP[]) {
@@ -101,9 +101,10 @@ async function saveMany(list: VP[]) {
 }
 
 /** Saves the Studio order; project boards follow it in the sidebar. */
-export async function saveVideoOrder(ordered: VP[]) {
+export async function saveVideoOrder(ordered: VP[], positions?: string[]) {
   const app = useApp.getState()
-  const changed = ordered.map((v, i) => ({ v, i })).filter(({ v, i }) => v.data.order !== i)
+  const pos = (v: VP, i: number) => (positions ? positions.indexOf(v.id) : i)
+  const changed = ordered.map((v, i) => ({ v, i: pos(v, i) })).filter(({ v, i }) => v.data.order !== i)
   await saveMany(changed.map(({ v, i }) => ({ ...v, data: { ...v.data, order: i } })))
   for (const { v, i } of changed) {
     const root = v.data.boardId ? app.boards[v.data.boardId] : null
@@ -117,4 +118,69 @@ export async function setVideoPriority(v: VP, priority: VideoPriority | null) {
   await saveMany([{ ...v, data: { ...v.data, priority } }])
   const root = v.data.boardId ? app.boards[v.data.boardId] : null
   if (root) await app.updateBoard(root.id, { color: priorityMeta(priority)?.color ?? null })
+}
+
+// ── Series ────────────────────────────────────────────────────────────────────
+// A series is a folder board with role 'series' inside «Vídeos»; its episodes are the
+// video projects whose root board lives inside it. So the sidebar shows the same grouping.
+
+/** Every series (not trashed). */
+export const seriesList = (boards: Record<string, Board>) =>
+  Object.values(boards).filter((b) => b.role === 'series' && !isHiddenBoard(boards, b.id))
+
+/** The series a video belongs to, if any. */
+export function seriesOf(boards: Record<string, Board>, v: VP): Board | null {
+  const root = v.data.boardId ? boards[v.data.boardId] : null
+  const parent = root?.parentId ? boards[root.parentId] : null
+  return parent?.role === 'series' && !parent.trashedAt ? parent : null
+}
+
+/** Priority of a series (kept as its board colour). */
+export const seriesPriority = (s: Board) => PRIORITIES.find((p) => p.color === s.color) ?? null
+
+export async function createSeries(title: string): Promise<Board> {
+  const app = useApp.getState()
+  const parent = await videosFolder()
+  const b = await app.createBoard({ title: title.trim() || 'Serie sin título', parentId: parent, kind: 'folder' })
+  await app.updateBoard(b.id, { role: 'series', sort: -1 })
+  app.bump()
+  return useApp.getState().boards[b.id]
+}
+
+/** Puts a video in a series (or takes it out with `null`), creating its sections if needed. */
+export async function moveToSeries(v: VP, seriesId: string | null, order?: number): Promise<VP> {
+  const app = useApp.getState()
+  let rootId = v.data.boardId && app.boards[v.data.boardId] && !app.boards[v.data.boardId].trashedAt ? v.data.boardId : null
+  if (!rootId) rootId = await createSectionsFor(v)
+  const target = seriesId ?? (await videosFolder())
+  if (app.boards[rootId]?.parentId !== target) await app.moveBoard(rootId, target)
+  const fresh = (await app.repo!.elementsOfType('videoProject')).find((e) => e.id === v.id) as VP | undefined
+  const cur = fresh ?? v
+  const next = { ...cur, data: { ...cur.data, boardId: rootId, order: order ?? cur.data.order } }
+  await saveMany([next])
+  if (order !== undefined) await useApp.getState().updateBoard(rootId, { sort: order })
+  return next
+}
+
+export async function setSeriesPriority(s: Board, priority: VideoPriority | null) {
+  await useApp.getState().updateBoard(s.id, { color: priorityMeta(priority)?.color ?? null })
+  useApp.getState().bump()
+}
+
+/** Undoes a series: its videos go back to «Vídeos» and the empty series goes to the bin. */
+export async function dissolveSeries(s: Board, episodes: VP[]) {
+  for (const v of episodes) await moveToSeries(v, null)
+  const app = useApp.getState()
+  const left = Object.values(app.boards).some((b) => b.parentId === s.id && !b.trashedAt)
+  if (!left) await app.trashBoard(s.id)
+  else await app.moveBoard(s.id, s.parentId) // keep anything else the user put inside
+  app.bump()
+}
+
+/** Saves the order of the top level of the Studio list (ideas and series mixed). */
+export async function saveTopOrder(entries: ({ kind: 'idea'; v: VP } | { kind: 'series'; s: Board })[]) {
+  const app = useApp.getState()
+  await saveVideoOrder(entries.flatMap((e) => (e.kind === 'idea' ? [e.v] : [])), entries.map((e) => (e.kind === 'idea' ? e.v.id : e.s.id)))
+  for (const [i, e] of entries.entries()) if (e.kind === 'series' && e.s.sort !== i) await app.updateBoard(e.s.id, { sort: i })
+  app.bump()
 }

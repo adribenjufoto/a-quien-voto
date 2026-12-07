@@ -29,7 +29,7 @@ export interface Board {
 
 export type VideoPriority = 'now' | 'soon' | 'months' | 'later' | 'someday'
 
-export type BoardRole = 'video' | 'video:idea' | 'video:research' | 'video:script' | 'video:storyboard' | 'video:recording' | 'video:editing' | 'video:thumbnail'
+export type BoardRole = 'series' | 'video' | 'video:idea' | 'video:research' | 'video:script' | 'video:storyboard' | 'video:recording' | 'video:editing' | 'video:thumbnail'
 
 export type ElementType =
   | 'note'

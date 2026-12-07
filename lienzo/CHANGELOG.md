@@ -10,6 +10,7 @@
 - Los vídeos ya no se ven en negro antes de reproducirlos: muestran su primer fotograma (también en macOS).
 
 - **Ideas ordenables y con prioridad** (Estudio → Proyectos): arrastra cada idea por el asa para ordenarlas y ponles prioridad — colores de semáforo: *Ya* (rojo), *Pronto* (naranja), *Próximos meses* (amarillo), *Más adelante* (verde) y *Algún día* (azul claro). Filtros por prioridad y «Ordenar por prioridad». El orden y el color se reflejan en la carpeta «Vídeos» de la barra lateral.
+- **Series**: agrupa vídeos con continuidad («21 días comiendo sano») en un desplegable marcado como serie, con sus episodios en orden. Botón «Nueva serie», «+ Vídeo» dentro de la serie, arrastrar una idea sobre la serie para meterla, menú «⋯» para añadir a una serie o sacarla, prioridad propia, renombrar y deshacer la serie (los vídeos se conservan). En la barra lateral la serie es una carpeta dentro de «Vídeos».
 - Descarga fija de la última versión: https://github.com/adribenjufoto/a-quien-voto/releases/latest
 
 ## [0.3.0] — 2026-12-07
