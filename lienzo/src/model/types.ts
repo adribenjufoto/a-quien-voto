@@ -75,7 +75,7 @@ export interface ElementDataMap {
   note: { html: string }
   todo: { title: string; items: TodoItem[] }
   image: { assetId: string; caption: string; naturalW?: number; naturalH?: number }
-  video: { assetId: string; caption: string }
+  video: { assetId: string; caption: string; /** Plays muted on a loop, like a GIF. */ loop?: boolean }
   link: { url: string; title: string; description: string }
   youtube: { url: string; videoId: string; title: string; notes: string }
   file: { assetId: string; name: string; size: number; mime: string; /** PDF: page shown in the preview (1-based). */ page?: number }

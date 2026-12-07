@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Download, FileText, ImageOff, Play } from 'lucide-react'
+import { ArrowUpRight, Download, FileText, Image as ImageIcon, ImageOff, Play, Repeat } from 'lucide-react'
 import { useAssetUrl, useOnline } from '../../lib/hooks'
 import { updateData } from '../../store/actions'
 import { useApp } from '../../store/appStore'
@@ -47,12 +47,31 @@ export function ImageCard({ el, editing }: CardProps<'image'>) {
 
 export function VideoCard({ el, editing }: CardProps<'video'>) {
   const { url, missing } = useAssetUrl(el.data.assetId)
+  const loop = !!el.data.loop
   return (
     <div className="card relative overflow-hidden">
       <ColorTab color={el.color} />
-      <div className="aspect-video w-full bg-black" data-no-drag>
-        {url && <video src={url} controls preload="metadata" className="h-full w-full" />}
+      <div className="group/vid relative aspect-video w-full bg-black" data-no-drag={loop ? undefined : true}>
+        {url &&
+          (loop ? (
+            // GIF-like: muted, looping, no controls (the card can be dragged from the video)
+            <video key="loop" src={url} autoPlay muted loop playsInline preload="auto" className="pointer-events-none h-full w-full object-cover" />
+          ) : (
+            // `#t=0.1` makes every engine (also WebKit on macOS) paint a frame instead of black
+            <video key="ctl" src={`${url}#t=0.1`} controls playsInline preload="metadata" className="h-full w-full" />
+          ))}
         {missing && <div className="meta flex h-full items-center justify-center text-white/60">Vídeo no encontrado</div>}
+        {url && (
+          <button
+            data-no-drag
+            title={loop ? 'Mostrar un fotograma con controles' : 'Reproducir en bucle (sin sonido)'}
+            onClick={() => updateData(el.id, { loop: !loop })}
+            className="absolute top-2 right-2 flex h-7 items-center gap-1.5 rounded-full bg-black/60 px-2.5 text-[12px] text-white opacity-0 transition group-hover/vid:opacity-100 hover:bg-black/80"
+          >
+            {loop ? <ImageIcon size={13} /> : <Repeat size={13} />}
+            {loop ? 'Fotograma' : 'En bucle'}
+          </button>
+        )}
       </div>
       <Caption id={el.id} value={el.data.caption} editing={editing} />
     </div>
