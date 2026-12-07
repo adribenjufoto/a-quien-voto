@@ -6,6 +6,7 @@ import { newId } from '../lib/ids'
 import { computeRects } from '../canvas/layout'
 import { unionRects } from '../lib/geometry'
 import { isUrl, textToHtml } from '../lib/text'
+import { isPdf } from '../lib/pdf'
 import { fetchYouTubeTitle, parseYouTubeId } from '../lib/youtube'
 
 const B = () => useBoard.getState()
@@ -285,6 +286,9 @@ export async function addFiles(files: File[], pos: { x: number; y: number }, opt
       } else if (f.type.startsWith('video/')) {
         el = add('video', { assetId: meta.id, caption: f.name }, files.length > 1 ? LANE : undefined)
         h = 200
+      } else if (isPdf(f.name, f.type)) {
+        el = add('file', { assetId: meta.id, name: f.name, size: f.size, mime: 'application/pdf', page: 1 }, files.length > 1 ? LANE : 340)
+        h = 480
       } else {
         el = add('file', { assetId: meta.id, name: f.name, size: f.size, mime: f.type }, files.length > 1 ? LANE : undefined)
         h = 80

@@ -8,6 +8,8 @@ import { formatBytes, hostOf } from '../../lib/text'
 import { fetchYouTubeTitle, parseYouTubeId, youTubeThumb, youTubeWatch } from '../../lib/youtube'
 import { AutoText, ColorTab } from './TextCards'
 import type { CardProps } from './types'
+import { PdfCard } from './PdfCard'
+import { isPdf } from '../../lib/pdf'
 
 const stopEditing = () => useBoard.getState().setEditing(null)
 const openExternal = (url: string) => void useApp.getState().platform?.openExternal(url)
@@ -57,7 +59,9 @@ export function VideoCard({ el, editing }: CardProps<'video'>) {
   )
 }
 
-export function FileCard({ el }: CardProps<'file'>) {
+export function FileCard(props: CardProps<'file'>) {
+  const { el } = props
+  if (isPdf(el.data.name, el.data.mime)) return <PdfCard {...props} />
   const ext = el.data.name.split('.').pop()?.toUpperCase().slice(0, 4) ?? 'FILE'
   const app = useApp.getState
   return (

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1] — 2026-12-07
+
+### Añadido
+- **PDF con vista previa**: al añadir un PDF (soltarlo, pegarlo o con el botón de archivo) la tarjeta muestra la página y se puede pasar de página con las flechas que aparecen al pasar el ratón. Recuerda la página en la que te quedaste y se ve nítido al hacer zoom. Funciona sin conexión (pdf.js incluido en la app). Los PDF que ya tenías también se previsualizan.
+- Descarga fija de la última versión: https://github.com/adribenjufoto/a-quien-voto/releases/latest
+
 ## [0.3.0] — 2026-12-07
 
 ### Añadido

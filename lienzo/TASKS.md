@@ -29,6 +29,7 @@ Leyenda: ✅ hecho y probado · 🟡 hecho, prueba manual pendiente en hardware 
 - ✅ Instaladores macOS/Windows/Linux generados por GitHub Actions (`.github/workflows/lienzo-desktop.yml`)
 - 🟡 Arrastrar archivos desde el escritorio en la app nativa (`dragDropEnabled: false` para usar el drop HTML5) — probado en navegador
 - ✅ v0.3: proyectos de vídeo con secciones (E2E paso 9; `tests/videoProject.test.ts`), editor de guion con «Llevar a sección» (E2E paso 10b), mosaico, tema blanco y tarjetas redondeadas, texto nítido al hacer zoom
+- ✅ v0.3.1: vista previa de PDF con paso de páginas (E2E paso 14b)
 - 🟡 Reproducción de YouTube en ventana propia (escritorio) — compila; pendiente de probar en macOS
 
 ## Pendiente inmediato

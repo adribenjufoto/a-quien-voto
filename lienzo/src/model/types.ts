@@ -78,7 +78,7 @@ export interface ElementDataMap {
   video: { assetId: string; caption: string }
   link: { url: string; title: string; description: string }
   youtube: { url: string; videoId: string; title: string; notes: string }
-  file: { assetId: string; name: string; size: number; mime: string }
+  file: { assetId: string; name: string; size: number; mime: string; /** PDF: page shown in the preview (1-based). */ page?: number }
   column: { title: string; collapsed: boolean; layout?: 'stack' | 'masonry' }
   board: { boardId: string }
   heading: { text: string; level: 1 | 2 | 3 }

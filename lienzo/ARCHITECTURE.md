@@ -70,6 +70,7 @@ meta(key, value)   -- schema_version y ajustes ("setting:theme", "setting:lastVi
 - La búsqueda usa `LIKE` sobre `elements.text` y `boards.title` (suficiente para miles de elementos; FTS5 está en el roadmap).
 - v2 añade `boards.role`: marca el tablero raíz de un proyecto de vídeo (`video`) y sus secciones (`video:idea`, `video:research`, `video:script`, `video:storyboard`, `video:recording`, `video:editing`, `video:thumbnail`). La barra de secciones y el Estudio se basan en esos roles, no en los títulos.
 - Mosaico: una columna con `layout: 'masonry'` reparte sus hijos en carriles (el más corto primero) en `computeRects`; el arrastre calcula el índice por la tarjeta más cercana.
+- PDF: `lib/pdf.ts` carga pdf.js (build *legacy*, para WebKit antiguos de macOS) bajo demanda y lo cachea por `assetId`; `PdfCard` dibuja la página en un canvas fuera de pantalla a `ancho × DPR × calidad` (1–3 según el zoom). La página actual se guarda en `file.data.page`.
 - Zoom nítido: `will-change: transform` solo mientras cambia el viewport (160 ms), para que el navegador repinte el texto a la escala real.
 - Migraciones: array `MIGRATIONS` en `repo.ts`; cada versión se aplica una vez y actualiza `meta.schema_version`. **Nunca editar una migración publicada: añadir una nueva.**
 

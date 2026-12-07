@@ -185,6 +185,36 @@ const assert = (cond, msg) => {
   await page.waitForTimeout(300)
   assert((await page.locator('[data-el-id]').count()) === n0 + 1, 'duplicar crea una copia')
 
+  console.log('14b. PDF con vista previa y páginas')
+  const pdf = (() => {
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>']
+    for (const i of [1, 2]) {
+      const st = `BT /F1 40 Tf 72 700 Td (Pagina ${i}) Tj ET`
+      objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 7 0 R >> >> /Contents ${i * 2 + 2} 0 R >>`)
+      objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`)
+    }
+    objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+    let out = '%PDF-1.4\n'
+    const offs = []
+    objs.forEach((o, n) => { offs.push(out.length); out += `${n + 1} 0 obj\n${o}\nendobj\n` })
+    const x = out.length
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
+    out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`
+    return [...Buffer.from(out, 'latin1')]
+  })()
+  const dt = await page.evaluateHandle((data) => {
+    const d = new DataTransfer()
+    d.items.add(new File([new Uint8Array(data)], 'dossier.pdf', { type: 'application/pdf' }))
+    return d
+  }, pdf)
+  await canvas().dispatchEvent('drop', { dataTransfer: dt, clientX: 1100, clientY: 160 })
+  await page.getByTestId('pdf-page').waitFor({ timeout: 8000 })
+  assert((await page.getByTestId('pdf-page').innerText()) === '1 / 2', 'el PDF muestra su primera página')
+  await page.getByTitle('Página siguiente').click({ force: true })
+  await page.waitForTimeout(300)
+  assert((await page.getByTestId('pdf-page').innerText()) === '2 / 2', 'se puede pasar de página')
+  await shot('07b-pdf')
+
   console.log('15. Exportar tablero e importarlo como copia')
   const dlPromise = page.waitForEvent('download')
   await page.locator('aside [draggable="true"]', { hasText: 'Nuevo proyecto' }).first().click({ button: 'right' })
