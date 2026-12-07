@@ -28,6 +28,8 @@ const MIGRATIONS: string[][] = [
     `CREATE TABLE IF NOT EXISTS assets (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, created_at INTEGER NOT NULL)`,
   ],
+  // v2 — board roles (video project structure)
+  [`ALTER TABLE boards ADD COLUMN role TEXT`],
 ]
 
 /** Plain text used for global search. */
@@ -39,6 +41,10 @@ export const elementSearchText = (el: AnyElement): string => {
     case 'todo': {
       const t = el.data as { title: string; items: { text: string }[] }
       return [t.title, ...t.items.map((i) => i.text)].join('\n')
+    }
+    case 'script': {
+      const s = el.data as { draft: string; sections: { title: string; html: string }[] }
+      return [htmlToText(s.draft), ...s.sections.flatMap((x) => [x.title, htmlToText(x.html)])].join('\n')
     }
     case 'videoProject': {
       const v = el.data as AnyElement['data'] & Record<string, unknown>
@@ -74,6 +80,7 @@ const rowToBoard = (r: Row): Board => ({
   openedAt: r.opened_at === null || r.opened_at === undefined ? null : num(r.opened_at),
   sort: num(r.sort),
   viewport: r.viewport ? JSON.parse(String(r.viewport)) : null,
+  role: (str(r.role) as Board['role']) ?? null,
 })
 
 const rowToElement = (r: Row): AnyElement => ({
@@ -104,9 +111,9 @@ const rowToConnection = (r: Row): Connection => ({
 })
 
 export const boardUpsert = (b: Board): Statement => ({
-  sql: `INSERT OR REPLACE INTO boards (id,parent_id,kind,title,color,icon,favorite,archived,trashed_at,created_at,updated_at,opened_at,sort,viewport)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  params: [b.id, b.parentId, b.kind, b.title, b.color, b.icon, b.favorite ? 1 : 0, b.archived ? 1 : 0, b.trashedAt, b.createdAt, b.updatedAt, b.openedAt, b.sort, b.viewport ? JSON.stringify(b.viewport) : null],
+  sql: `INSERT OR REPLACE INTO boards (id,parent_id,kind,title,color,icon,favorite,archived,trashed_at,created_at,updated_at,opened_at,sort,viewport,role)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  params: [b.id, b.parentId, b.kind, b.title, b.color, b.icon, b.favorite ? 1 : 0, b.archived ? 1 : 0, b.trashedAt, b.createdAt, b.updatedAt, b.openedAt, b.sort, b.viewport ? JSON.stringify(b.viewport) : null, b.role ?? null],
 })
 
 export const elementUpsert = (e: AnyElement): Statement => ({

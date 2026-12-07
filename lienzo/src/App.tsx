@@ -8,6 +8,8 @@ import { Canvas } from './canvas/Canvas'
 import { ArchiveView, FolderView, HomeView, TrashView } from './components/Home'
 import { StudioView } from './components/Studio'
 import { ProjectDrawer } from './components/ProjectDrawer'
+import { ProjectBar } from './components/ProjectBar'
+import { ScriptView } from './components/ScriptView'
 import { SearchDialog, SettingsDialog, ShortcutsDialog, TemplatesDialog } from './components/Dialogs'
 import { ContextMenuHost } from './components/ContextMenu'
 import { isTyping } from './canvas/shortcuts'
@@ -18,7 +20,7 @@ function Toasts() {
   return (
     <div className="pointer-events-none fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 flex-col items-center gap-2" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={cx('pop-in pointer-events-auto max-w-md rounded-none px-4 py-2.5 text-[13px] shadow-pop', t.kind === 'error' ? 'bg-signal text-white' : 'bg-ink text-paper')}>
+        <div key={t.id} className={cx('pop-in pointer-events-auto max-w-md rounded-none px-4 py-2.5 text-[14.5px] shadow-pop', t.kind === 'error' ? 'bg-signal text-white' : 'bg-ink text-paper')}>
           {t.text}
         </div>
       ))}
@@ -56,12 +58,34 @@ function useGlobalShortcuts() {
   }, [])
 }
 
+/** A board: project tabs (if it belongs to a video project) over the canvas or, for scripts, the document. */
+function BoardScreen({ id }: { id: string }) {
+  const role = useApp((s) => s.boards[id]?.role)
+  const canvasMode = useApp((s) => !!s.canvasMode[id])
+  const scriptOpen = useApp((s) => s.scriptOpen)
+  const docId = useBoard((s) => (role === 'video:script' && !canvasMode ? Object.values(s.elements).find((e) => e.type === 'script')?.id : undefined))
+  const overlay = scriptOpen && scriptOpen !== docId ? scriptOpen : null
+  return (
+    <div className="flex h-full flex-col">
+      <ProjectBar boardId={id} />
+      <div className="relative min-h-0 flex-1">
+        {docId ? <ScriptView elementId={docId} asPage /> : <Canvas key={id} />}
+        {overlay && (
+          <div className="fade-in absolute inset-0 z-30">
+            <ScriptView elementId={overlay} onClose={() => useApp.setState({ scriptOpen: null })} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Main() {
   const view = useApp((s) => s.view)
   const boardReady = useBoard((s) => view.kind === 'board' && s.boardId === view.id)
   switch (view.kind) {
     case 'board':
-      return boardReady ? <Canvas key={view.id} /> : null
+      return boardReady ? <BoardScreen id={view.id} /> : null
     case 'folder':
       return <FolderView id={view.id} />
     case 'studio':
@@ -97,8 +121,8 @@ export default function App() {
         <div className="max-w-lg">
           <div className="meta">Error al iniciar</div>
           <div className="display mt-3 text-[44px]">No se pudo abrir la base de datos.</div>
-          <pre className="mt-4 rounded-none bg-surface-2 p-3 font-mono text-[12px] whitespace-pre-wrap text-ink-2">{fatal}</pre>
-          <p className="mt-3 text-[13px] text-ink-3">Tus datos no se han modificado. Cierra y vuelve a abrir la aplicación; si el problema persiste, restaura una copia desde la carpeta de copias de seguridad.</p>
+          <pre className="mt-4 rounded-none bg-surface-2 p-3 font-mono text-[13.5px] whitespace-pre-wrap text-ink-2">{fatal}</pre>
+          <p className="mt-3 text-[14.5px] text-ink-3">Tus datos no se han modificado. Cierra y vuelve a abrir la aplicación; si el problema persiste, restaura una copia desde la carpeta de copias de seguridad.</p>
         </div>
       </div>
     )

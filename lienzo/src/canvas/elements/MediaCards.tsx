@@ -16,11 +16,11 @@ function Caption({ id, value, editing, field = 'caption' }: { id: string; value:
   if (editing)
     return (
       <div className="px-3 pt-2 pb-2.5">
-        <AutoText value={value} placeholder="Pie de foto" onChange={(v) => updateData(id, { [field]: v }, field)} onEnter={stopEditing} className="text-[12px] text-ink-2" />
+        <AutoText value={value} placeholder="Pie de foto" onChange={(v) => updateData(id, { [field]: v }, field)} onEnter={stopEditing} className="text-[13.5px] text-ink-2" />
       </div>
     )
   if (!value) return null
-  return <div className="px-3 pt-2 pb-2.5 text-[12px] leading-snug text-ink-2">{value}</div>
+  return <div className="px-3 pt-2 pb-2.5 text-[13.5px] leading-snug text-ink-2">{value}</div>
 }
 
 export function ImageCard({ el, editing }: CardProps<'image'>) {
@@ -65,10 +65,10 @@ export function FileCard({ el }: CardProps<'file'>) {
       <ColorTab color={el.color} />
       <div className="relative flex h-12 w-10 shrink-0 items-end justify-center rounded-none border border-rule-2 bg-surface-2 pb-1">
         <FileText size={14} className="absolute top-2 text-ink-3" />
-        <span className="font-mono text-[8px] font-semibold text-ink-2">{ext}</span>
+        <span className="font-sans tabular-nums text-[8px] font-semibold text-ink-2">{ext}</span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-medium">{el.data.name || 'Archivo'}</div>
+        <div className="truncate text-[14.5px] font-medium">{el.data.name || 'Archivo'}</div>
         <div className="meta mt-0.5">{formatBytes(el.data.size)}</div>
       </div>
       <div className="flex gap-0.5">
@@ -107,28 +107,28 @@ export function LinkCard({ el, editing }: CardProps<'link'>) {
         <input
           autoFocus={!el.data.url}
           data-no-drag
-          className="field text-[13px]"
+          className="field text-[14.5px]"
           placeholder="https://…"
           value={el.data.url}
           onChange={(e) => updateData<'link'>(el.id, { url: e.target.value.trim() }, 'url')}
           onKeyDown={(e) => e.key === 'Enter' && stopEditing()}
         />
-        <input data-no-drag className="field text-[13px] font-medium" placeholder="Título" value={el.data.title} onChange={(e) => updateData<'link'>(el.id, { title: e.target.value }, 'title')} onKeyDown={(e) => e.key === 'Enter' && stopEditing()} />
-        <AutoText value={el.data.description} placeholder="Notas sobre este enlace" onChange={(v) => updateData<'link'>(el.id, { description: v }, 'description')} className="text-[12px] text-ink-2" />
+        <input data-no-drag className="field text-[14.5px] font-medium" placeholder="Título" value={el.data.title} onChange={(e) => updateData<'link'>(el.id, { title: e.target.value }, 'title')} onKeyDown={(e) => e.key === 'Enter' && stopEditing()} />
+        <AutoText value={el.data.description} placeholder="Notas sobre este enlace" onChange={(v) => updateData<'link'>(el.id, { description: v }, 'description')} className="text-[13.5px] text-ink-2" />
       </div>
     )
   return (
     <div className="card group/link relative p-3.5">
       <ColorTab color={el.color} />
       <div className="flex items-center gap-2">
-        <div className="flex h-5 w-5 items-center justify-center rounded-none bg-ink font-mono text-[10px] font-semibold text-paper uppercase">{host[0] ?? '·'}</div>
+        <div className="flex h-5 w-5 items-center justify-center rounded-none bg-ink font-sans tabular-nums text-[11.5px] font-semibold text-paper uppercase">{host[0] ?? '·'}</div>
         <span className="meta flex-1 truncate">{host}</span>
         <button data-no-drag title="Abrir en el navegador" onClick={() => openExternal(el.data.url)} className="flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
           <ArrowUpRight size={14} />
         </button>
       </div>
-      <div className="mt-2 text-[15px] leading-snug font-medium break-words">{el.data.title || el.data.url}</div>
-      {el.data.description && <div className="mt-1.5 text-[12px] leading-relaxed text-ink-2">{el.data.description}</div>}
+      <div className="mt-2 text-[16.5px] leading-snug font-medium break-words">{el.data.title || el.data.url}</div>
+      {el.data.description && <div className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{el.data.description}</div>}
     </div>
   )
 }
@@ -146,7 +146,7 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
         <input
           autoFocus={!vid}
           data-no-drag
-          className="field text-[13px]"
+          className="field text-[14.5px]"
           placeholder="Pega la URL del vídeo"
           value={el.data.url}
           onChange={(e) => {
@@ -157,9 +157,9 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
           }}
           onKeyDown={(e) => e.key === 'Enter' && stopEditing()}
         />
-        {el.data.url && !vid && <div className="text-[11px] text-signal">No parece una URL de YouTube válida.</div>}
-        <input data-no-drag className="field text-[13px] font-medium" placeholder="Título" value={el.data.title} onChange={(e) => updateData<'youtube'>(el.id, { title: e.target.value }, 'title')} />
-        <AutoText value={el.data.notes} placeholder="¿Qué te interesa de esta referencia?" onChange={(v) => updateData<'youtube'>(el.id, { notes: v }, 'notes')} className="text-[12px] text-ink-2" />
+        {el.data.url && !vid && <div className="text-[12.5px] text-signal">No parece una URL de YouTube válida.</div>}
+        <input data-no-drag className="field text-[14.5px] font-medium" placeholder="Título" value={el.data.title} onChange={(e) => updateData<'youtube'>(el.id, { title: e.target.value }, 'title')} />
+        <AutoText value={el.data.notes} placeholder="¿Qué te interesa de esta referencia?" onChange={(v) => updateData<'youtube'>(el.id, { notes: v }, 'notes')} className="text-[13.5px] text-ink-2" />
       </div>
     )
   return (
@@ -181,9 +181,13 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
             {(!online || failed) && <div className="meta absolute inset-0 flex items-center justify-center text-paper/60">Sin conexión · miniatura no disponible</div>}
             <button
               data-no-drag
-              title={online ? 'Reproducir aquí' : 'Abrir en YouTube'}
-              onClick={() => (online ? setPlaying(true) : openExternal(youTubeWatch(vid)))}
-              className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-none bg-black/70 px-3 text-[11px] font-medium text-white backdrop-blur-sm transition hover:bg-[#e4572e]"
+              title={!online ? 'Abrir en YouTube' : useApp.getState().platform?.kind === 'desktop' ? 'Reproducir en una ventana' : 'Reproducir aquí'}
+              onClick={async () => {
+                if (!online) return openExternal(youTubeWatch(vid))
+                const inWindow = await useApp.getState().platform?.playYouTube(vid, el.data.title)
+                if (!inWindow) setPlaying(true)
+              }}
+              className="absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-[12.5px] font-medium text-white backdrop-blur-sm transition hover:bg-[#e4572e]"
             >
               <Play size={12} fill="currentColor" /> YouTube
             </button>
@@ -192,12 +196,12 @@ export function YouTubeCard({ el, editing }: CardProps<'youtube'>) {
       </div>
       <div className="p-3">
         <div className="flex items-start gap-2">
-          <div className="flex-1 text-[14px] leading-snug font-medium">{el.data.title || youTubeWatch(vid)}</div>
+          <div className="flex-1 text-[15.5px] leading-snug font-medium">{el.data.title || youTubeWatch(vid)}</div>
           <button data-no-drag title="Abrir en YouTube" onClick={() => openExternal(youTubeWatch(vid))} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
             <ArrowUpRight size={14} />
           </button>
         </div>
-        {el.data.notes && <div className="mt-1.5 text-[12px] leading-relaxed whitespace-pre-wrap text-ink-2">{el.data.notes}</div>}
+        {el.data.notes && <div className="mt-1.5 text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink-2">{el.data.notes}</div>}
       </div>
     </div>
   )
@@ -212,9 +216,9 @@ export function SwatchCard({ el, editing }: CardProps<'swatch'>) {
       </label>
       <div className="px-2.5 py-2">
         {editing ? (
-          <input data-no-drag value={el.data.name} placeholder="Nombre" onChange={(e) => updateData<'swatch'>(el.id, { name: e.target.value }, 'name')} onKeyDown={(e) => e.key === 'Enter' && stopEditing()} className="w-full bg-transparent text-[12px] font-medium outline-none" />
+          <input data-no-drag value={el.data.name} placeholder="Nombre" onChange={(e) => updateData<'swatch'>(el.id, { name: e.target.value }, 'name')} onKeyDown={(e) => e.key === 'Enter' && stopEditing()} className="w-full bg-transparent text-[13.5px] font-medium outline-none" />
         ) : (
-          el.data.name && <div className="truncate text-[12px] font-medium">{el.data.name}</div>
+          el.data.name && <div className="truncate text-[13.5px] font-medium">{el.data.name}</div>
         )}
         <div className="meta">{hex.toUpperCase()}</div>
       </div>

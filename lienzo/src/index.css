@@ -15,25 +15,27 @@
  * elevation guides) on the canvas.
  */
 :root {
-  --paper: #e4e2dd;
-  --paper-2: #d9d6d0;
-  --surface: #efeeea;
-  --surface-2: #e8e6e1;
+  /* Clean white desk; warm wood tones stay as accents. */
+  --paper: #ffffff;
+  --paper-2: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f6f6f4;
   --ink: #141416;
-  --ink-2: #4b4a47;
-  --ink-3: #8b8984;
-  --rule: #c9c6bf;
-  --rule-2: #b4b0a8;
-  --dot: rgba(20, 20, 22, 0.16);
+  --ink-2: #4b4b4d;
+  --ink-3: #8c8c8f;
+  --rule: #e8e8e5;
+  --rule-2: #d5d5d1;
+  --dot: rgba(20, 20, 22, 0.13);
   --signal: #9a5a2a;
-  --signal-soft: rgba(154, 90, 42, 0.14);
+  --signal-soft: rgba(154, 90, 42, 0.12);
   --maple: #d9bf98;
   --oak: #1b1a19;
   --panel: #131316;
-  --panel-ink: #e4e2dd;
-  --shadow-card: 0 0 0 1px rgba(20, 20, 22, 0.07), 0 1px 0 rgba(20, 20, 22, 0.05);
-  --shadow-lift: 0 0 0 1px rgba(20, 20, 22, 0.1), 0 16px 32px -18px rgba(20, 20, 22, 0.45);
-  --shadow-pop: 0 0 0 1px rgba(20, 20, 22, 0.12), 0 22px 48px -22px rgba(20, 20, 22, 0.5);
+  --panel-ink: #f4f4f2;
+  --radius-card: 16px;
+  --shadow-card: 0 0 0 1px rgba(20, 20, 22, 0.06), 0 1px 2px rgba(20, 20, 22, 0.05), 0 8px 24px -14px rgba(20, 20, 22, 0.18);
+  --shadow-lift: 0 0 0 1px rgba(20, 20, 22, 0.07), 0 18px 40px -16px rgba(20, 20, 22, 0.3);
+  --shadow-pop: 0 0 0 1px rgba(20, 20, 22, 0.08), 0 22px 48px -20px rgba(20, 20, 22, 0.35);
   color-scheme: light;
 }
 
@@ -54,6 +56,7 @@
   --oak: #0c0c0d;
   --panel: #e4e2dd;
   --panel-ink: #131316;
+  --radius-card: 16px;
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.4);
   --shadow-lift: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 40px -18px rgba(0, 0, 0, 0.8);
   --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 26px 60px -20px rgba(0, 0, 0, 0.85);
@@ -98,7 +101,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -118,7 +121,7 @@ body {
 /* Catalogue label: "01 / Idea", "(Designer)", "D_02" */
 .meta {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--ink-3);
@@ -180,7 +183,7 @@ body {
 
 .card {
   background: var(--surface);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   transition: box-shadow 180ms var(--ease-out-soft), transform 180ms var(--ease-out-soft);
 }
@@ -203,8 +206,8 @@ body {
 .el-outline {
   position: absolute;
   inset: -4px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: calc(var(--radius-card) + 4px);
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms;
@@ -249,7 +252,7 @@ body {
 
 /* ---------- Rich text ---------- */
 .rt {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--ink);
   word-wrap: break-word;
@@ -274,7 +277,7 @@ body {
   font-weight: 600;
 }
 .rt h3 {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--ink-3);
 }
@@ -309,7 +312,7 @@ body {
 }
 .rt code {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   background: var(--surface-2);
   border: 1px solid var(--rule);
   padding: 0 4px;
@@ -353,6 +356,39 @@ body {
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+/* Long-form documents (scripts) */
+.rt-doc {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.rt-doc > * + * {
+  margin-top: 0.7em;
+}
+.rt-doc h1 {
+  font-size: 34px;
+}
+.rt-doc h2 {
+  font-size: 24px;
+}
+.rt-guide {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.rt-guide h2 {
+  font-size: 24px;
+  margin-bottom: 0.6em;
+}
+.rt-guide h3 {
+  margin-top: 1.3em;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.rt-guide h3::before,
+.rt-guide h3::after {
+  content: none;
 }
 
 /* ---------- Scrollbars ---------- */

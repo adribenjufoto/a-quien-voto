@@ -13,6 +13,11 @@ export interface Platform {
   /** Opens a file picker and returns the chosen file's bytes. */
   openFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
   openExternal(url: string): Promise<void>
+  /**
+   * Plays a YouTube video in its own window (desktop). Returns false where the card
+   * should play it inline instead (browser, where the embedded player works).
+   */
+  playYouTube(videoId: string, title: string): Promise<boolean>
   /** Opens a stored asset with the system's default app (desktop) or a new tab (browser). */
   openAsset(key: string, mime: string): Promise<void>
 }
@@ -43,6 +48,15 @@ export async function createPlatform(): Promise<Platform> {
         return { name: String(path).split(/[\\/]/).pop() ?? 'archivo', bytes: await fs.readFile(path) }
       },
       openExternal: (url) => opener.openUrl(url),
+      async playYouTube(videoId, title) {
+        const { invoke } = await import('@tauri-apps/api/core')
+        try {
+          await invoke('play_youtube', { videoId, title })
+        } catch {
+          await opener.openUrl(`https://www.youtube.com/watch?v=${videoId}`)
+        }
+        return true
+      },
       async openAsset(key) {
         const { appDataDir, join } = await import('@tauri-apps/api/path')
         await opener.openPath(await join(await appDataDir(), 'assets', key))
@@ -95,6 +109,9 @@ export async function createPlatform(): Promise<Platform> {
     },
     async openExternal(url) {
       window.open(url, '_blank', 'noopener,noreferrer')
+    },
+    async playYouTube() {
+      return false
     },
     async openAsset(key) {
       const url = await assets.url(key)

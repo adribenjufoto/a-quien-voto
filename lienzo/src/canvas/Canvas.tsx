@@ -21,6 +21,16 @@ export function Canvas() {
   const boardId = useBoard((s) => s.boardId)
   const loading = useBoard((s) => s.loading)
   const viewport = useBoard((s) => s.viewport)
+  // Crisp text at any zoom: the world layer is only promoted to a GPU texture while it is
+  // moving; once it settles it is repainted (vector text) at the real scale.
+  const worldRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const w = worldRef.current
+    if (!w) return
+    w.style.willChange = 'transform'
+    const t = setTimeout(() => (w.style.willChange = 'auto'), 160)
+    return () => clearTimeout(t)
+  }, [viewport.x, viewport.y, viewport.zoom])
   const guides = useBoard((s) => s.guides)
   const [box, setBox] = useState<Rect | null>(null)
   const [size, setSize] = useState({ w: 1200, h: 800 })
@@ -108,7 +118,19 @@ export function Canvas() {
     const type = e.dataTransfer.getData(DRAG_TYPE)
     if (type) return CREATE_ITEMS.find((c) => c.id === type)?.create(pos)
     const files = [...e.dataTransfer.files]
-    if (files.length) return void addFiles(files, pos)
+    if (files.length) {
+      // dropped on a column / mosaic: the files go inside it
+      const s = useBoard.getState()
+      const rects = computeRects(s.elements, s.measured)
+      const col = Object.values(s.elements)
+        .filter((c) => c.type === 'column' && !c.parentId && !(c.data as { collapsed: boolean }).collapsed)
+        .sort((a, b) => b.z - a.z)
+        .find((c) => {
+          const r = rects.get(c.id)
+          return r && pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h
+        })
+      return void addFiles(files, pos, { columnId: col?.id })
+    }
     const text = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain')
     if (text) await addTextContent(text.split('\n')[0], pos)
   }
@@ -151,7 +173,7 @@ export function Canvas() {
       onDrop={(e) => void onDrop(e)}
     >
       <div className="canvas-grid" style={{ backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${viewport.x}px ${viewport.y}px` }} />
-      <div data-world="1" className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${z})`, willChange: 'transform' }}>
+      <div ref={worldRef} data-world="1" className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${z})` }}>
         <ConnectionsSvg />
         {visibleIds.map((id) => (
           <ElementView key={id} id={id} />
@@ -181,7 +203,7 @@ function EmptyHint() {
       <div className="fade-in max-w-sm text-center">
         <div className="meta mb-3">Tablero vacío</div>
         <div className="display text-[44px] text-ink-2">Empieza por una idea.</div>
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
+        <p className="mt-3 text-[14.5px] leading-relaxed text-ink-3">
           Doble clic para escribir una nota · arrastra elementos desde la barra izquierda · suelta imágenes, vídeos o enlaces · clic derecho para más opciones.
         </p>
       </div>

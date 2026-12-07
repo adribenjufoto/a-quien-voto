@@ -26,7 +26,7 @@ export function Button({ variant = 'ghost', className, ...rest }: ButtonHTMLAttr
     <button
       type="button"
       className={cx(
-        'inline-flex h-8 items-center gap-2 rounded-none px-3 text-[13px] font-medium transition-all duration-150 disabled:opacity-40',
+        'inline-flex h-8 items-center gap-2 rounded-none px-3 text-[14.5px] font-medium transition-all duration-150 disabled:opacity-40',
         variant === 'primary' && 'bg-ink text-paper hover:opacity-90',
         variant === 'ghost' && 'text-ink-2 hover:bg-ink/[0.06] hover:text-ink',
         variant === 'outline' && 'border border-ink/70 text-ink hover:bg-ink hover:text-paper',
@@ -39,7 +39,7 @@ export function Button({ variant = 'ghost', className, ...rest }: ButtonHTMLAttr
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded-none border border-rule-2 bg-surface-2 px-1.5 py-px font-mono text-[10px] text-ink-2">{children}</kbd>
+  return <kbd className="rounded-none border border-rule-2 bg-surface-2 px-1.5 py-px font-sans tabular-nums text-[11.5px] text-ink-2">{children}</kbd>
 }
 
 export function Modal({ open, onClose, children, width = 560, title, label }: { open: boolean; onClose: () => void; children: ReactNode; width?: number; title?: ReactNode; label?: string }) {
@@ -77,7 +77,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return (
     <div className="flex flex-col items-start gap-2 py-10">
       <div className="display text-[26px] text-ink-2">{title}</div>
-      {children && <div className="max-w-md text-[13px] text-ink-3">{children}</div>}
+      {children && <div className="max-w-md text-[14.5px] text-ink-3">{children}</div>}
     </div>
   )
 }

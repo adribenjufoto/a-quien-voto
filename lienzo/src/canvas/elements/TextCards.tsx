@@ -12,7 +12,7 @@ const stopEditing = () => useBoard.getState().setEditing(null)
 export function ColorTab({ color }: { color: string | null }) {
   const hex = accentHex(color)
   if (!hex) return null
-  return <div className="absolute top-0 left-0 h-[5px] w-10" style={{ background: hex }} />
+  return <div className="absolute top-0 left-4 h-[5px] w-10 rounded-b-full" style={{ background: hex }} />
 }
 
 export function NoteCard({ el, editing }: CardProps<'note'>) {
@@ -68,7 +68,7 @@ export function AutoText({ value, onChange, className, placeholder, autoFocus, o
 const HEADING_CLASS = {
   1: 'display text-[64px] leading-[0.94]',
   2: 'display text-[40px] leading-[0.98]',
-  3: 'text-[12px] font-medium text-ink-2 before:content-["("] after:content-[")"]',
+  3: 'text-[13.5px] font-medium text-ink-2 before:content-["("] after:content-[")"]',
 } as const
 
 export function HeadingCard({ el, editing }: CardProps<'heading'>) {
@@ -144,11 +144,11 @@ export function CodeCard({ el, editing }: CardProps<'code'>) {
               requestAnimationFrame(() => t.setSelectionRange(a + 2, a + 2))
             }
           }}
-          className="block min-h-[120px] w-full resize-y bg-surface-2 px-3 py-2.5 font-mono text-[12px] leading-[1.6] outline-none"
+          className="block min-h-[120px] w-full resize-y bg-surface-2 px-3 py-2.5 font-mono text-[13.5px] leading-[1.6] outline-none"
           style={{ height: Math.max(120, el.data.code.split('\n').length * 19.2 + 24) }}
         />
       ) : (
-        <pre className="scroll-thin overflow-x-auto bg-surface-2 px-3 py-2.5 font-mono text-[12px] leading-[1.6] whitespace-pre">{el.data.code || <span className="text-ink-3">// código</span>}</pre>
+        <pre className="scroll-thin overflow-x-auto bg-surface-2 px-3 py-2.5 font-mono text-[13.5px] leading-[1.6] whitespace-pre">{el.data.code || <span className="text-ink-3">// código</span>}</pre>
       )}
     </div>
   )

@@ -22,7 +22,7 @@ export type View =
   | { kind: 'home' }
   | { kind: 'board'; id: string }
   | { kind: 'folder'; id: string }
-  | { kind: 'studio'; tab: 'pipeline' | 'calendar' }
+  | { kind: 'studio'; tab: 'projects' | 'pipeline' | 'calendar' }
   | { kind: 'trash' }
   | { kind: 'archive' }
 
@@ -47,6 +47,10 @@ interface State {
   dialog: Dialog
   templateTarget: { parentId: string | null; x?: number; y?: number; templateId?: string } | null
   projectDrawer: { elementId: string; boardId: string } | null
+  /** Script element shown as a full document over the canvas (scripts on ordinary boards). */
+  scriptOpen: string | null
+  /** Boards with a document role (e.g. a project's script) shown as a canvas instead. */
+  canvasMode: Record<string, boolean>
   toasts: Toast[]
   expanded: Record<string, boolean>
   revision: number // bumps when data outside the open board changes (studio views refresh)
@@ -184,6 +188,8 @@ export const useApp = create<State & Actions>()((set, get) => {
     dialog: null,
     templateTarget: null,
     projectDrawer: null,
+    scriptOpen: null,
+    canvasMode: {},
     toasts: [],
     expanded: {},
     revision: 0,
@@ -259,7 +265,7 @@ export const useApp = create<State & Actions>()((set, get) => {
         get().saveViewport(prev.id, vp)
         await useBoard.getState().unload()
       }
-      set({ view: v, projectDrawer: null })
+      set({ view: v, projectDrawer: null, scriptOpen: null })
       void get().repo?.setSetting('lastView', v)
       if (v.kind === 'board') {
         const b = get().boards[v.id]

@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useBoard } from '../store/boardStore'
 import { connect, nextZ, updateConnection } from '../store/actions'
-import { computeRects } from './layout'
+import { computeRects, isMasonry } from './layout'
 import { computeSnap, normalizeRect, rectsIntersect, unionRects, type Rect } from '../lib/geometry'
 import type { AnyElement, Endpoint } from '../model/types'
 
@@ -172,13 +172,26 @@ export function startElementDrag(e: React.PointerEvent, id: string) {
               .filter((k) => k.parentId === c.id && !moving.has(k.id))
               .sort((a, b) => a.order - b.order)
             let index = kids.length
-            for (let i = 0; i < kids.length; i++) {
-              const kr = rects.get(kids[i].id)
-              if (kr && w.y < kr.y + kr.h / 2) {
-                index = i
-                break
+            if (isMasonry(c)) {
+              // nearest card; before it if the pointer is on its upper half
+              let best = Infinity
+              kids.forEach((k, i) => {
+                const kr = rects.get(k.id)
+                if (!kr) return
+                const d = Math.hypot(w.x - (kr.x + kr.w / 2), w.y - (kr.y + kr.h / 2))
+                if (d < best) {
+                  best = d
+                  index = w.y < kr.y + kr.h / 2 ? i : i + 1
+                }
+              })
+            } else
+              for (let i = 0; i < kids.length; i++) {
+                const kr = rects.get(kids[i].id)
+                if (kr && w.y < kr.y + kr.h / 2) {
+                  index = i
+                  break
+                }
               }
-            }
             dropTarget = { columnId: c.id, index }
             guides = []
             break

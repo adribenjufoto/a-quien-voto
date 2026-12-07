@@ -157,10 +157,10 @@ function Label({ c, x, y, editing }: { c: Connection; x: number; y: number; edit
             if (e.key === 'Enter' || e.key === 'Escape') useBoard.getState().set({ editingId: null })
           }}
           onBlur={() => useBoard.getState().set({ editingId: null })}
-          className="w-36 rounded-none border border-signal bg-surface px-2 py-1 text-center text-[12px] shadow-card outline-none"
+          className="w-36 rounded-none border border-signal bg-surface px-2 py-1 text-center text-[13.5px] shadow-card outline-none"
         />
       ) : (
-        <div className={`rounded-none border bg-surface px-2.5 py-0.5 text-[12px] whitespace-nowrap shadow-card ${selected ? 'border-signal' : 'border-rule'}`}>{c.label}</div>
+        <div className={`rounded-none border bg-surface px-2.5 py-0.5 text-[13.5px] whitespace-nowrap shadow-card ${selected ? 'border-signal' : 'border-rule'}`}>{c.label}</div>
       )}
     </div>
   )

@@ -246,26 +246,52 @@ const readImageSize = (file: File) =>
     img.src = url
   })
 
-export async function addFiles(files: File[], pos: { x: number; y: number }) {
+/** Adds a card at the end of a column / mosaic. */
+export function addToColumn<T extends ElementType>(columnId: string, type: T, data: Partial<ElementDataMap[T]> = {}, opts: { edit?: boolean; extra?: Partial<AnyElement> } = {}) {
+  const s = B()
+  const col = s.elements[columnId]
+  if (!col) return null
+  const order = Object.values(s.elements).filter((e) => e.parentId === columnId).reduce((m, e) => Math.max(m, e.order + 1), 0)
+  return addElement(type, { x: col.x, y: col.y }, data, { center: false, edit: opts.edit, extra: { ...opts.extra, parentId: columnId, order } })
+}
+
+/**
+ * Adds files as cards. Several files on the open canvas are laid out as a small mosaic
+ * (shortest lane first, using each image's real proportions); with `columnId` they go
+ * into that column / mosaic.
+ */
+export async function addFiles(files: File[], pos: { x: number; y: number }, opts: { columnId?: string } = {}) {
   const app = useApp.getState()
-  let x = pos.x
+  const LANE = 260
+  const GAP = 20
+  const lanesN = files.length > 2 ? Math.min(4, Math.ceil(files.length / 2)) : files.length
+  const lanes = new Array<number>(Math.max(1, lanesN)).fill(pos.y)
   const ids: string[] = []
   for (const f of files) {
     try {
       const meta = await app.addAsset(f)
+      let k = 0
+      for (let i = 1; i < lanes.length; i++) if (lanes[i] < lanes[k]) k = i
+      const at = { x: pos.x + k * (LANE + GAP), y: lanes[k] }
+      const add = <T extends ElementType>(type: T, data: Partial<ElementDataMap[T]>, w?: number) =>
+        opts.columnId ? addToColumn(opts.columnId, type, data) : addElement(type, at, data, { extra: w ? { w } : {}, center: false })
       let el: AnyElement | null
+      let h = 120
       if (f.type.startsWith('image/')) {
         const size = await readImageSize(f)
-        const w = size ? Math.min(420, Math.max(160, size.w / 2)) : 300
-        el = addElement('image', { x, y: pos.y }, { assetId: meta.id, caption: '', naturalW: size?.w, naturalH: size?.h }, { extra: { w: Math.round(w) }, center: false })
+        const w = files.length > 1 ? LANE : size ? Math.round(Math.min(420, Math.max(160, size.w / 2))) : 300
+        h = size ? (w * size.h) / size.w : w
+        el = add('image', { assetId: meta.id, caption: '', naturalW: size?.w, naturalH: size?.h }, w)
       } else if (f.type.startsWith('video/')) {
-        el = addElement('video', { x, y: pos.y }, { assetId: meta.id, caption: f.name }, { center: false })
+        el = add('video', { assetId: meta.id, caption: f.name }, files.length > 1 ? LANE : undefined)
+        h = 200
       } else {
-        el = addElement('file', { x, y: pos.y }, { assetId: meta.id, name: f.name, size: f.size, mime: f.type }, { center: false })
+        el = add('file', { assetId: meta.id, name: f.name, size: f.size, mime: f.type }, files.length > 1 ? LANE : undefined)
+        h = 80
       }
       if (el) {
         ids.push(el.id)
-        x += el.w + 24
+        lanes[k] += h + GAP
       }
     } catch (err) {
       app.toast(`No se pudo añadir «${f.name}»: ${err instanceof Error ? err.message : err}`, 'error')

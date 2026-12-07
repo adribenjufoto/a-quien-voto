@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { ArrowUpRight, Check, ChevronDown, ChevronRight, Plus, X } from 'lucide-react'
-import { updateData } from '../../store/actions'
+import { ArrowUpRight, Check, ChevronDown, ChevronRight, Image as ImageIcon, LayoutDashboard, Link2, MonitorPlay, Plus, Rows3, StickyNote, X } from 'lucide-react'
+import { addToColumn, updateData } from '../../store/actions'
+import { useMenu } from '../../components/ContextMenu'
+import { pickFiles } from '../toolbarItems'
 import { useApp } from '../../store/appStore'
 import { useBoard } from '../../store/boardStore'
 import { newId } from '../../lib/ids'
 import { accentHex } from '../../lib/colors'
 import { useAssetUrl } from '../../lib/hooks'
 import { cx } from '../../components/ui'
-import { COLUMN } from '../layout'
+import { COLUMN, computeRects, masonryLaneWidth } from '../layout'
 import { ElementView } from '../ElementView'
 import { ColorTab } from './TextCards'
 import type { CardProps } from './types'
@@ -69,14 +71,14 @@ export function TodoList({ items, onChange, mergeKey, focusLast }: { items: Todo
               }
               if (e.key === 'Escape') (e.target as HTMLInputElement).blur()
             }}
-            className={cx('min-w-0 flex-1 bg-transparent py-0.5 text-[13px] leading-snug outline-none', it.done && 'text-ink-3 line-through decoration-ink-3')}
+            className={cx('min-w-0 flex-1 bg-transparent py-0.5 text-[14.5px] leading-snug outline-none', it.done && 'text-ink-3 line-through decoration-ink-3')}
           />
           <button data-no-drag aria-label="Eliminar tarea" onClick={() => onChange(items.filter((i) => i.id !== it.id))} className="mt-0.5 text-ink-3 opacity-0 group-hover/item:opacity-100 hover:text-signal">
             <X size={13} />
           </button>
         </div>
       ))}
-      <button data-no-drag onClick={() => add()} className="flex items-center gap-2 py-1 text-[12px] text-ink-3 hover:text-ink">
+      <button data-no-drag onClick={() => add()} className="flex items-center gap-2 py-1 text-[13.5px] text-ink-3 hover:text-ink">
         <Plus size={13} /> Añadir tarea
       </button>
     </div>
@@ -96,7 +98,7 @@ export function TodoCard({ el, editing }: CardProps<'todo'>) {
           placeholder="Lista de tareas"
           onChange={(e) => updateData<'todo'>(el.id, { title: e.target.value }, 'title')}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-          className="min-w-0 flex-1 bg-transparent text-[14px] font-semibold outline-none placeholder:font-normal"
+          className="min-w-0 flex-1 bg-transparent text-[15.5px] font-semibold outline-none placeholder:font-normal"
         />
         {total > 0 && (
           <span className="meta shrink-0 tabular-nums">
@@ -128,7 +130,7 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
   const hex = accentHex(el.color)
   const collapsed = el.data.collapsed
   return (
-    <div className="relative rounded-none border border-rule border-t-ink bg-paper-2/70 backdrop-blur-[1px]">
+    <div className="relative rounded-[20px] border border-rule bg-paper-2/85 backdrop-blur-[1px]">
       <div className="flex items-center gap-1.5 px-3" style={{ height: COLUMN.header }}>
         <button data-no-drag aria-label={collapsed ? 'Expandir columna' : 'Contraer columna'} onClick={() => updateData<'column'>(el.id, { collapsed: !collapsed })} className="-ml-1 flex h-6 w-6 items-center justify-center rounded-none text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
           {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
@@ -142,14 +144,46 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
             placeholder="Columna"
             onChange={(e) => updateData<'column'>(el.id, { title: e.target.value }, 'title')}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === 'Escape') && stopEditing()}
-            className="min-w-0 flex-1 bg-transparent text-[13px] font-semibold tracking-tight outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold tracking-tight outline-none"
           />
         ) : (
-          <div className={cx('min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight', !el.data.title && 'text-ink-3')}>{el.data.title || 'Columna'}</div>
+          <div className={cx('min-w-0 flex-1 truncate text-[14.5px] font-semibold tracking-tight', !el.data.title && 'text-ink-3')}>{el.data.title || 'Columna'}</div>
         )}
         <span className="meta bracket tabular-nums !text-ink">{String(childIds.length).padStart(2, '0')}</span>
+        <button
+          data-no-drag
+          title="Añadir a esta columna"
+          aria-label="Añadir a esta columna"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect()
+            useMenu.getState().open(r.left, r.bottom + 4, [
+              { label: 'Nota', icon: <StickyNote size={14} />, onSelect: () => void addToColumn(el.id, 'note', {}, { edit: true }) },
+              { label: 'Imágenes o vídeos…', icon: <ImageIcon size={14} />, onSelect: () => pickFiles('image/*,video/*', undefined, el.id) },
+              { label: 'Enlace', icon: <Link2 size={14} />, onSelect: () => void addToColumn(el.id, 'link', {}, { edit: true }) },
+              { label: 'Referencia de YouTube', icon: <MonitorPlay size={14} />, onSelect: () => void addToColumn(el.id, 'youtube', {}, { edit: true }) },
+            ])
+          }}
+          className="flex h-6 w-6 items-center justify-center rounded-md text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
+        >
+          <Plus size={14} />
+        </button>
+        <button
+          data-no-drag
+          title={el.data.layout === 'masonry' ? 'Ver como columna' : 'Ver como mosaico (estilo Pinterest)'}
+          aria-label={el.data.layout === 'masonry' ? 'Ver como columna' : 'Ver como mosaico'}
+          onClick={() => {
+            const masonry = el.data.layout !== 'masonry'
+            const s = useBoard.getState()
+            const cur = s.elements[el.id]
+            s.apply({ elements: { [el.id]: { ...cur, w: masonry ? Math.max(cur.w, 700) : Math.min(cur.w, 320), data: { ...(cur.data as object), layout: masonry ? 'masonry' : 'stack' }, updatedAt: Date.now() } as typeof cur } })
+          }}
+          className="flex h-6 w-6 items-center justify-center rounded-md text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
+        >
+          {el.data.layout === 'masonry' ? <Rows3 size={14} /> : <LayoutDashboard size={14} />}
+        </button>
       </div>
-      {!collapsed && (
+      {!collapsed && el.data.layout === 'masonry' && <MasonryBody el={el} childIds={childIds} drop={drop} />}
+      {!collapsed && el.data.layout !== 'masonry' && (
         <div className="flex flex-col border-t border-rule" style={{ padding: COLUMN.pad, gap: COLUMN.gap, minHeight: COLUMN.minBody + COLUMN.pad * 2 }}>
           {childIds.map((cid, i) => (
             <div key={cid} className="relative">
@@ -159,6 +193,59 @@ export function ColumnCard({ el, editing }: CardProps<'column'>) {
           ))}
           {drop !== null && drop >= childIds.length && <DropLine static />}
           {!childIds.length && drop === null && <div className="meta flex flex-1 items-center justify-center py-5 text-center">Arrastra tarjetas aquí</div>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Mosaic body: cards placed by computeRects (shortest lane first), absolutely positioned. */
+function MasonryBody({ el, childIds, drop }: { el: CardProps<'column'>['el']; childIds: string[]; drop: number | null }) {
+  // [x, y, w] of every child relative to the body, plus the body height — numbers only, so
+  // the component re-renders only when the layout really changes.
+  const geo = useBoard(
+    useShallow((s) => {
+      const rects = computeRects(s.elements, s.measured)
+      const top = el.y + COLUMN.header
+      const out: number[] = []
+      let bottom = 0
+      for (const id of childIds) {
+        const r = rects.get(id)
+        out.push(r ? r.x - el.x : COLUMN.pad, r ? r.y - top : COLUMN.pad, r ? r.w : masonryLaneWidth(el.w))
+        if (r) bottom = Math.max(bottom, r.y - top + r.h)
+      }
+      out.push(bottom + COLUMN.pad)
+      return out
+    }),
+  )
+  const bodyH = geo[geo.length - 1]
+  const at = (i: number) => ({ x: geo[i * 3], y: geo[i * 3 + 1], w: geo[i * 3 + 2] })
+  let marker: { x: number; y: number; w: number } | null = null
+  if (drop !== null && childIds.length) {
+    if (drop < childIds.length) {
+      const p = at(drop)
+      marker = { x: p.x, y: p.y - 6, w: p.w }
+    } else {
+      const p = at(childIds.length - 1)
+      const h = useBoard.getState().measured[childIds[childIds.length - 1]]?.h ?? 0
+      marker = { x: p.x, y: p.y + h + 4, w: p.w }
+    }
+  }
+  return (
+    <div className="relative border-t border-rule" style={{ height: Math.max(bodyH, COLUMN.minBody + COLUMN.pad * 2) }}>
+      {childIds.map((cid, i) => {
+        const p = at(i)
+        return (
+          <div key={cid} className="absolute top-0 left-0 transition-transform duration-200 ease-out-soft" style={{ transform: `translate(${p.x}px, ${p.y}px)`, width: p.w }}>
+            <ElementView id={cid} inColumn />
+          </div>
+        )
+      })}
+      {marker && <div className="absolute h-[3px] rounded-full bg-signal" style={{ left: marker.x, top: marker.y, width: marker.w }} />}
+      {!childIds.length && (
+        <div className="meta absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center">
+          <span>Suelta aquí imágenes, vídeos, notas o enlaces.</span>
+          <span>Se colocan solos en mosaico; arrástralos para cambiar el orden o sacarlos.</span>
         </div>
       )}
     </div>
@@ -198,15 +285,15 @@ export function BoardCard({ el }: CardProps<'board'>) {
         <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-ink/15" />
         <div className="absolute inset-x-[16%] inset-y-[20%] flex items-center justify-center overflow-hidden">
           {url ? (
-            <img src={url} alt="" draggable={false} className="h-full w-full object-cover" />
+            <img src={url} alt="" draggable={false} className="h-full w-full rounded-lg object-cover" />
           ) : preview.types.length ? (
-            <div className="grid h-full w-full grid-cols-3 content-start gap-1 overflow-hidden p-1.5" style={{ background: hex ?? 'var(--oak)' }}>
+            <div className="grid h-full w-full grid-cols-3 content-start gap-1 overflow-hidden rounded-lg p-1.5" style={{ background: hex ?? 'var(--oak)' }}>
               {preview.types.map((t, i) => (
                 <div key={i} className={cx('h-3 border', hex ? 'border-black/40' : 'border-white/40', t === 'heading' && 'col-span-3 h-2', t === 'column' && 'row-span-2 h-[28px]')} />
               ))}
             </div>
           ) : (
-            <div className="aspect-[3/4] h-full" style={{ background: hex ?? 'var(--oak)' }} />
+            <div className="aspect-[3/4] h-full rounded-lg" style={{ background: hex ?? 'var(--oak)' }} />
           )}
         </div>
         <span className="meta absolute top-2 left-2.5">(Tablero)</span>
@@ -215,14 +302,14 @@ export function BoardCard({ el }: CardProps<'board'>) {
           data-no-drag
           title="Abrir tablero"
           onClick={() => void useApp.getState().openBoard(board.id)}
-          className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center bg-ink text-paper opacity-0 transition group-hover/board:opacity-100"
+          className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-paper opacity-0 transition group-hover/board:opacity-100"
         >
           <ArrowUpRight size={14} />
         </button>
       </div>
       <div className="mt-1.5 flex items-baseline gap-2 border-t border-ink pt-1.5">
-        <span className="wordmark shrink-0 text-[13px]">{(board.title || 'T').slice(0, 1)}</span>
-        <span className="min-w-0 flex-1 truncate text-[14px] leading-tight font-semibold tracking-[-0.01em]">{board.title || 'Sin título'}</span>
+        <span className="wordmark shrink-0 text-[14.5px]">{(board.title || 'T').slice(0, 1)}</span>
+        <span className="min-w-0 flex-1 truncate text-[15.5px] leading-tight font-semibold tracking-[-0.01em]">{board.title || 'Sin título'}</span>
       </div>
     </div>
   )

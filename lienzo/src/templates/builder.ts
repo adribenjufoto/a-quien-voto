@@ -1,5 +1,5 @@
 import { makeBoard, makeConnection, makeElement } from '../model/factory'
-import type { AnyElement, Board, Connection, ElementDataMap, ElementType } from '../model/types'
+import type { AnyElement, Board, BoardRole, Connection, ElementDataMap, ElementType } from '../model/types'
 import type { Snapshot } from '../db/repo'
 
 /** Small DSL used by templates to describe boards, cards, columns and arrows. */
@@ -9,8 +9,8 @@ export class TemplateBuilder {
   connections: Connection[] = []
   private z = 1
 
-  board(title: string, parentId: string | null, color: string | null = null) {
-    const b = makeBoard(title, parentId, 'board', { color })
+  board(title: string, parentId: string | null, color: string | null = null, role: BoardRole | null = null) {
+    const b = makeBoard(title, parentId, 'board', { color, role })
     this.boards.push(b)
     return b.id
   }
@@ -42,6 +42,11 @@ export class TemplateBuilder {
     return col
   }
 
+  /** A Pinterest-style mosaic (a column laid out as masonry lanes). */
+  mosaic(boardId: string, x: number, y: number, title: string, w = 760) {
+    return this.el(boardId, 'column', x, y, { title, layout: 'masonry' }, { w })
+  }
+
   /** A child board plus its card on the parent canvas. */
   subBoard(parentId: string, x: number, y: number, title: string, color: string | null = null) {
     const id = this.board(title, parentId, color)
@@ -53,6 +58,11 @@ export class TemplateBuilder {
     const c = makeConnection(boardId, { elementId: from.id, x: 0, y: 0 }, { elementId: to.id, x: 0, y: 0 }, { label, ...extra })
     this.connections.push(c)
     return c
+  }
+
+  setRole(boardId: string, role: BoardRole) {
+    const b = this.boards.find((x) => x.id === boardId)
+    if (b) b.role = role
   }
 
   snapshot(): Snapshot {

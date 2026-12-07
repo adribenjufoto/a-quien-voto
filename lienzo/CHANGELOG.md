@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0] — 2026-12-07
+
+### Añadido
+- **Proyectos de vídeo con secciones**: cada idea es un proyecto («Lucha canaria en Suiza») con sus propias secciones — Idea, Investigación, Guion, Storyboard, Grabación, Edición y Miniatura — en una barra de pestañas encima del lienzo. «Nueva idea» en el Estudio crea el proyecto completo dentro de la carpeta «Vídeos».
+- **Editor de guion** (elemento `script`, tecla `G`): una página en blanco tipo documento para volcar ideas y, después, una vista de *Estructura* con las partes del guion (Hook, Promesa, Contexto, Desarrollo, Giro, Cierre…). Selecciona texto del borrador y «Llévalo a sección». Contador de palabras y duración estimada.
+- **Guía de storytelling** editable al lado del guion (se guarda como ajuste; pega la tuya).
+- **Mosaico** (tecla `M` o «+» en cualquier columna): moodboard estilo Pinterest/Tumblr con imágenes, vídeos, notas y enlaces que se colocan solos en carriles; se pueden reordenar arrastrando o sacar al lienzo. Soltar archivos encima los mete en el mosaico. Las columnas pueden cambiar entre «pila» y «mosaico».
+- Moodboards en las secciones Idea, Investigación, Storyboard y Miniatura.
+- Escritorio: los vídeos de YouTube se reproducen en una ventana propia de la app (YouTube bloquea su reproductor embebido dentro de apps de escritorio).
+- Migración de esquema v2: columna `role` en `boards`.
+
+### Cambiado
+- Texto nítido con cualquier zoom: el lienzo solo se rasteriza mientras se mueve y se vuelve a pintar como vector al parar.
+- Letra más grande en toda la interfaz; todo en sans (estilo Helvética), sin monoespaciada salvo en bloques de código.
+- Tema claro con fondo blanco limpio; el oscuro se mantiene.
+- Tarjetas, columnas, botones y paneles flotantes con esquinas redondeadas (token `--radius-card`, 16 px).
+- Estudio: pestañas «Proyectos», «Por fase» y «Calendario»; desaparece la «Bandeja de vídeos» mezclada.
+
 ## [0.2.0] — 2026-12-07
 
 Rediseño visual completo inspirado en el lenguaje de catálogo de taller (referencia: proyecto «Severn» en Behance), reinterpretado para una herramienta creativa.

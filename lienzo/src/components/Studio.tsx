@@ -1,77 +1,194 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { useApp, isHiddenBoard } from '../store/appStore'
-import { useBoard } from '../store/boardStore'
-import { STATUS_META, makeElement } from '../model/factory'
-import { VIDEO_STATUSES, type BoardElement, type VideoStatus } from '../model/types'
+import { useMemo, useState } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutDashboard, Plus } from 'lucide-react'
+import { useApp } from '../store/appStore'
+import { STATUS_META } from '../model/factory'
+import { VIDEO_STATUSES, type VideoStatus } from '../model/types'
 import { useAssetUrl } from '../lib/hooks'
-import { Button, Empty, cx } from './ui'
+import { Button, Empty, Modal, cx } from './ui'
+import { createSectionsFor, createVideoProject, sectionsOf, useVideoProjects, type VP } from '../youtube/project'
 
-type VP = BoardElement<'videoProject'>
 const DRAG = 'application/x-lienzo-video'
-
-function useVideoProjects() {
-  const repo = useApp((s) => s.repo)
-  const revision = useApp((s) => s.revision)
-  const boards = useApp((s) => s.boards)
-  const [items, setItems] = useState<VP[]>([])
-  useEffect(() => {
-    let alive = true
-    void (async () => {
-      await useBoard.getState().flush()
-      const list = ((await repo?.elementsOfType('videoProject')) ?? []) as VP[]
-      if (alive) setItems(list)
-    })()
-    return () => {
-      alive = false
-    }
-  }, [repo, revision])
-  return useMemo(() => items.filter((v) => boards[v.boardId] && !isHiddenBoard(boards, v.boardId)), [items, boards])
-}
 
 const update = async (v: VP, patch: Partial<VP['data']>) => {
   await useApp.getState().updateElementAnywhere({ ...v, data: { ...v.data, ...patch } })
 }
 
-/** Creates a new video project on the "Ideas" inbox board (created on demand). */
-async function newIdea(patch: Partial<VP['data']> = {}) {
-  const app = useApp.getState()
-  let inbox = Object.values(app.boards).find((b) => b.title === 'Bandeja de vídeos' && !b.parentId && !b.trashedAt)
-  if (!inbox) inbox = await app.createBoard({ title: 'Bandeja de vídeos', parentId: null, color: 'sand' })
-  const existing = await app.repo!.loadBoardContent(inbox.id)
-  const n = existing.elements.length
-  const el = makeElement('videoProject', inbox.id, (n % 4) * 340, Math.floor(n / 4) * 320, { title: '', status: 'idea', ...patch })
-  if (useBoard.getState().boardId === inbox.id) useBoard.getState().apply({ elements: { [el.id]: el } })
-  else await app.repo!.applyChanges({ upsertElements: [el] })
-  app.bump()
-  useApp.setState({ projectDrawer: { elementId: el.id, boardId: inbox.id } })
+/** Opens a video: its project if it has one, otherwise its sheet. */
+const openVideo = (v: VP) => {
+  const boards = useApp.getState().boards
+  const ws = v.data.boardId && boards[v.data.boardId] && !boards[v.data.boardId].trashedAt ? v.data.boardId : null
+  if (ws) void useApp.getState().openBoard(ws)
+  else useApp.setState({ projectDrawer: { elementId: v.id, boardId: v.boardId } })
 }
 
-export function StudioView({ tab }: { tab: 'pipeline' | 'calendar' }) {
+/** "New idea" dialog: every idea becomes a project with its own sections. */
+function NewIdeaDialog({ open, onClose, preset }: { open: boolean; onClose: () => void; preset: Partial<VP['data']> | null }) {
+  const [title, setTitle] = useState('')
+  const [busy, setBusy] = useState(false)
+  const create = async () => {
+    if (!title.trim() || busy) return
+    setBusy(true)
+    try {
+      const root = await createVideoProject(title)
+      const app = useApp.getState()
+      if (preset) {
+        const content = await app.repo!.loadBoardContent(root)
+        const v = content.elements.find((e) => e.type === 'videoProject') as VP | undefined
+        if (v) await update(v, preset)
+        app.bump()
+      } else await app.openBoard(root)
+      setTitle('')
+      onClose()
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal open={open} onClose={onClose} title="Nueva idea de vídeo" label="Nueva idea de vídeo" width={520}>
+      <div className="px-6 pt-5 pb-6">
+        <label className="meta">(Nombre del vídeo)</label>
+        <input
+          autoFocus
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && void create()}
+          placeholder="Por ejemplo: Lucha canaria en Suiza"
+          className="field mt-1 text-[22px] font-semibold tracking-[-0.02em]"
+        />
+        <p className="mt-4 text-[15.5px] leading-relaxed text-ink-2">
+          Se crea un proyecto con su ficha y siete secciones: <strong>Idea, Investigación, Guion, Storyboard, Grabación, Edición y Miniatura</strong>. Storyboard y Miniatura incluyen su moodboard.
+          {preset?.publishDate && <> Fecha de publicación: {new Date(`${preset.publishDate}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}.</>}
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button onClick={onClose}>Cancelar</Button>
+          <Button variant="primary" disabled={!title.trim() || busy} onClick={() => void create()}>
+            <Plus size={14} /> Crear proyecto
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+type Tab = 'projects' | 'pipeline' | 'calendar'
+const TAB_LABEL: Record<Tab, string> = { projects: 'Proyectos', pipeline: 'Por fase', calendar: 'Calendario' }
+const TAB_TITLE: Record<Tab, string> = { projects: 'Vídeos', pipeline: 'Por fase', calendar: 'Calendario editorial' }
+
+export function StudioView({ tab }: { tab: Tab }) {
   const items = useVideoProjects()
   const app = useApp.getState()
+  const [idea, setIdea] = useState<Partial<VP['data']> | null | false>(false)
   const published = items.filter((v) => v.data.status === 'published').length
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-end justify-between gap-6 px-10 pt-10 pb-6">
         <div>
           <div className="meta">(Estudio YouTube) · {items.length} vídeos · {published} publicados</div>
-          <h1 className="display mt-2 text-[64px] leading-[0.92]">{tab === 'pipeline' ? 'Producción' : 'Calendario editorial'}</h1>
+          <h1 className="display mt-2 text-[64px] leading-[0.92]">{TAB_TITLE[tab]}</h1>
         </div>
         <div className="flex items-center gap-3">
           <div className="inline-flex rounded-none border border-rule p-0.5">
-            {(['pipeline', 'calendar'] as const).map((t) => (
-              <button key={t} onClick={() => void app.navigate({ kind: 'studio', tab: t })} className={cx('h-7 rounded-none px-3 text-[12px]', tab === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
-                {t === 'pipeline' ? 'Pipeline' : 'Calendario'}
+            {(['projects', 'pipeline', 'calendar'] as const).map((t) => (
+              <button key={t} onClick={() => void app.navigate({ kind: 'studio', tab: t })} className={cx('h-8 rounded-none px-3.5 text-[15.5px]', tab === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
+                {TAB_LABEL[t]}
               </button>
             ))}
           </div>
-          <Button variant="primary" onClick={() => void newIdea()}>
+          <Button variant="primary" onClick={() => setIdea(null)}>
             <Plus size={14} /> Nueva idea
           </Button>
         </div>
       </div>
-      {tab === 'pipeline' ? <Pipeline items={items} /> : <Calendar items={items} />}
+      {tab === 'projects' ? <Projects items={items} onNew={() => setIdea(null)} /> : tab === 'pipeline' ? <Pipeline items={items} /> : <Calendar items={items} onNewOn={(date) => setIdea({ publishDate: date, status: 'scheduled' })} />}
+      <NewIdeaDialog open={idea !== false} preset={idea || null} onClose={() => setIdea(false)} />
+    </div>
+  )
+}
+
+/** One row per video: what it is, where it is (phase ruler) and a door to each section. */
+function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
+  const boards = useApp((s) => s.boards)
+  const sorted = useMemo(() => [...items].sort((a, b) => VIDEO_STATUSES.indexOf(a.data.status) - VIDEO_STATUSES.indexOf(b.data.status) || b.updatedAt - a.updatedAt), [items])
+  if (!items.length)
+    return (
+      <div className="px-10">
+        <Empty title="Aún no hay vídeos.">
+          Pulsa «Nueva idea», ponle nombre y tendrás un proyecto con todas sus secciones: idea, investigación, guion, storyboard, grabación, edición y miniatura.
+        </Empty>
+        <Button variant="primary" className="mt-2" onClick={onNew}>
+          <Plus size={14} /> Nueva idea
+        </Button>
+      </div>
+    )
+  return (
+    <div className="scroll-thin flex-1 overflow-y-auto px-10 pb-10" data-scrollable>
+      <p className="mb-6 max-w-2xl text-[15.5px] leading-relaxed text-ink-2">
+        Cada vídeo es un proyecto con sus propias secciones. La <strong>fase</strong> indica en qué punto está (de Idea a Publicado); cámbiala en la ficha del proyecto o arrastrándolo en «Por fase».
+      </p>
+      <div className="border-t border-ink">
+        {sorted.map((v, i) => {
+          const m = STATUS_META[v.data.status]
+          const stage = VIDEO_STATUSES.indexOf(v.data.status)
+          const root = v.data.boardId && boards[v.data.boardId] && !boards[v.data.boardId].trashedAt ? boards[v.data.boardId] : null
+          const secs = root ? sectionsOf(boards, root.id) : []
+          return (
+            <div key={v.id} className="fade-in grid grid-cols-[48px_minmax(0,1.4fr)_minmax(0,1fr)_auto] items-center gap-6 border-b border-rule py-4">
+              <span className="display text-[22px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+              <button onClick={() => openVideo(v)} className="group/pr min-w-0 text-left">
+                <div className="display flex items-center gap-2 text-[28px]">
+                  <span className="truncate">{v.data.title || <span className="text-ink-3">Sin título</span>}</span>
+                  <ArrowUpRight size={18} className="shrink-0 opacity-0 transition group-hover/pr:opacity-70" />
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-x-1 gap-y-1">
+                  {secs.map((s) => (
+                    <span
+                      key={s.id}
+                      role="link"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        void useApp.getState().openBoard(s.id)
+                      }}
+                      className="border border-rule px-2 py-0.5 text-[14px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                    >
+                      {s.title}
+                    </span>
+                  ))}
+                  {!root && <span className="meta">Sin secciones todavía</span>}
+                </div>
+              </button>
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[15.5px] font-medium">{m.label}</span>
+                  <span className="meta">Fase {m.index}/08</span>
+                </div>
+                <div className="mt-1.5 flex gap-[3px]">
+                  {VIDEO_STATUSES.map((s, k) => (
+                    <button
+                      key={s}
+                      title={`Cambiar fase a «${STATUS_META[s].label}»`}
+                      onClick={() => void update(v, { status: s })}
+                      className="h-[8px] flex-1 border transition-colors hover:border-ink"
+                      style={{ background: k <= stage ? 'var(--ink)' : 'transparent', borderColor: k <= stage ? 'var(--ink)' : 'var(--rule-2)' }}
+                    />
+                  ))}
+                </div>
+                <div className="meta mt-1.5">{v.data.publishDate ? `Publicación: ${new Date(`${v.data.publishDate}T12:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Sin fecha de publicación'}</div>
+              </div>
+              <div className="flex gap-1.5">
+                {root ? (
+                  <Button variant="outline" onClick={() => void useApp.getState().openBoard(root.id)}>
+                    Abrir proyecto
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={() => void createSectionsFor(v).then((id) => useApp.getState().openBoard(id))}>
+                    <LayoutDashboard size={14} /> Crear secciones
+                  </Button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -87,7 +204,7 @@ function VideoChip({ v, compact }: { v: VP; compact?: boolean }) {
         e.dataTransfer.setData(DRAG, v.id)
         e.dataTransfer.effectAllowed = 'move'
       }}
-      onClick={() => useApp.setState({ projectDrawer: { elementId: v.id, boardId: v.boardId } })}
+      onClick={() => openVideo(v)}
       className={cx('fade-in block w-full overflow-hidden rounded-none bg-surface text-left shadow-card transition-all hover:-translate-y-px hover:shadow-lift', compact ? 'px-2 py-1.5' : '')}
     >
       {!compact && url && <img src={url} alt="" className="aspect-video w-full object-cover" />}
@@ -95,11 +212,11 @@ function VideoChip({ v, compact }: { v: VP; compact?: boolean }) {
         {compact ? (
           <div className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 shrink-0 rounded-none" style={{ background: STATUS_META[v.data.status].hex }} />
-            <span className="truncate text-[11px] font-medium">{v.data.title || 'Sin título'}</span>
+            <span className="truncate text-[12.5px] font-medium">{v.data.title || 'Sin título'}</span>
           </div>
         ) : (
           <>
-            <div className="text-[14px] leading-snug font-semibold">{v.data.title || <span className="text-ink-3">Sin título</span>}</div>
+            <div className="text-[15.5px] leading-snug font-semibold">{v.data.title || <span className="text-ink-3">Sin título</span>}</div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <span className="meta truncate normal-case">{board?.title}</span>
               <span className="meta shrink-0">
@@ -120,7 +237,7 @@ function Pipeline({ items }: { items: VP[] }) {
     return (
       <div className="px-10">
         <Empty title="Sin proyectos de vídeo todavía.">
-          Crea una idea con «Nueva idea», añade un Proyecto de vídeo (tecla P) en cualquier tablero o usa la plantilla «Planificación de vídeo». Todos aparecen aquí, estén donde estén.
+          Crea una idea con «Nueva idea». Aquí se ordenan por la fase en la que está cada uno: arrastra un vídeo a otra columna cuando avance.
         </Empty>
       </div>
     )
@@ -170,7 +287,7 @@ function Pipeline({ items }: { items: VP[] }) {
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-function Calendar({ items }: { items: VP[] }) {
+function Calendar({ items, onNewOn }: { items: VP[]; onNewOn: (date: string) => void }) {
   const [month, setMonth] = useState(() => {
     const d = new Date()
     return new Date(d.getFullYear(), d.getMonth(), 1)
@@ -228,10 +345,10 @@ function Calendar({ items }: { items: VP[] }) {
                 onDragOver={allow(key)}
                 onDragLeave={() => setOver(null)}
                 onDrop={(e) => drop(e, key)}
-                onDoubleClick={() => void newIdea({ publishDate: key, status: 'scheduled' })}
+                onDoubleClick={() => onNewOn(key)}
                 className={cx('group/day flex min-h-0 flex-col gap-1 overflow-hidden border-r border-b border-rule p-1.5', !inMonth && 'bg-paper-2/60', over === key && 'bg-signal-soft')}
               >
-                <span className={cx('font-mono text-[11px]', key === today ? 'flex h-5 w-5 items-center justify-center rounded-none bg-signal text-white' : inMonth ? 'text-ink-2' : 'text-ink-3')}>{d.getDate()}</span>
+                <span className={cx('font-sans tabular-nums text-[12.5px]', key === today ? 'flex h-5 w-5 items-center justify-center rounded-none bg-signal text-white' : inMonth ? 'text-ink-2' : 'text-ink-3')}>{d.getDate()}</span>
                 {list.map((v) => (
                   <VideoChip key={v.id} v={v} compact />
                 ))}

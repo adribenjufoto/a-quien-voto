@@ -50,11 +50,11 @@ export function boardMenu(b: Board, onRename?: () => void): MenuItem[] {
 
 function NavItem({ icon, label, active, onClick, count, shortcut }: { icon: React.ReactNode; label: string; active?: boolean; onClick: () => void; count?: number; shortcut?: string }) {
   return (
-    <button onClick={onClick} className={cx('relative flex h-8 w-full items-center gap-2.5 rounded-none px-2 text-[13px] transition-colors', active ? 'bg-surface font-medium text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink')}>
+    <button onClick={onClick} className={cx('relative flex h-9 w-full items-center gap-2.5 rounded-none px-2 text-[14.5px] transition-colors', active ? 'bg-surface font-medium text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink')}>
       <span className="flex w-4 justify-center text-ink-3">{icon}</span>
       <span className="flex-1 text-left">{label}</span>
       {count !== undefined && count > 0 && <span className="meta bracket">{count}</span>}
-      {shortcut && <span className="font-mono text-[10px] text-ink-3">{shortcut}</span>}
+      {shortcut && <span className="font-sans tabular-nums text-[11.5px] text-ink-3">{shortcut}</span>}
     </button>
   )
 }
@@ -92,7 +92,7 @@ function TreeItem({ b, depth, childrenOf, activeId }: { b: Board; depth: number;
           useMenu.getState().open(e.clientX, e.clientY, boardMenu(b, () => setRenaming(true)))
         }}
         className={cx(
-          'group/ti relative flex h-[30px] items-center gap-1 rounded-none pr-1.5 text-[13px] transition-colors',
+          'group/ti relative flex h-[33px] items-center gap-1 rounded-none pr-1.5 text-[14.5px] transition-colors',
           active ? 'bg-surface font-medium text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-ink' : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink',
           dropping && 'ring-1 ring-signal',
         )}
@@ -181,7 +181,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-rule bg-paper-2/60">
+    <aside className="flex h-full w-[268px] shrink-0 flex-col border-r border-rule bg-paper-2/60">
       <div className="flex h-14 items-center justify-between border-b border-rule pr-2 pl-4">
         <button onClick={() => go({ kind: 'home' })} className="flex items-end gap-2" title="Inicio">
           <span className="wordmark text-[19px]">Lienzo</span>
@@ -195,7 +195,7 @@ export function Sidebar() {
       <div className="space-y-0.5 px-2 pt-2">
         <NavItem icon={<Search size={14} />} label="Buscar" shortcut={`${mod}K`} onClick={() => app.setDialog('search')} />
         <NavItem icon={<Home size={14} />} label="Inicio" active={view.kind === 'home'} onClick={() => go({ kind: 'home' })} />
-        <NavItem icon={<Clapperboard size={14} />} label="Estudio YouTube" active={view.kind === 'studio'} onClick={() => go({ kind: 'studio', tab: 'pipeline' })} />
+        <NavItem icon={<Clapperboard size={14} />} label="Estudio YouTube" active={view.kind === 'studio'} onClick={() => go({ kind: 'studio', tab: 'projects' })} />
       </div>
 
       <div className="scroll-thin mt-4 flex-1 overflow-y-auto px-2 pb-4">
@@ -232,7 +232,7 @@ export function Sidebar() {
             <Plus size={14} />
           </button>
         </div>
-        {roots.length === 0 && <div className="px-2 py-2 text-[12px] text-ink-3">Crea tu primer proyecto con el botón +.</div>}
+        {roots.length === 0 && <div className="px-2 py-2 text-[13.5px] text-ink-3">Crea tu primer proyecto con el botón +.</div>}
         {roots.map((b) => (
           <TreeItem key={b.id} b={b} depth={0} childrenOf={childrenOf} activeId={activeId} />
         ))}

@@ -39,7 +39,7 @@ export function BoardTile({ b, count, index }: { b: Board; count?: number; index
       }}
       className="group/tile fade-in flex flex-col text-left"
     >
-      <div className={cx('relative aspect-[4/5] w-full overflow-hidden transition-colors duration-300', dark ? 'panel' : 'bg-surface group-hover/tile:bg-surface-2')}>
+      <div className={cx('relative aspect-[4/5] w-full overflow-hidden rounded-2xl transition-colors duration-300', dark ? 'panel' : 'bg-surface group-hover/tile:bg-surface-2')}>
         {/* plan & elevation guides */}
         <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-current opacity-[0.12]" />
         <div className="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-current opacity-[0.12]" />
@@ -49,7 +49,7 @@ export function BoardTile({ b, count, index }: { b: Board; count?: number; index
         </div>
         <div className="absolute inset-0 flex items-center justify-center">
           <div
-            className="flex aspect-[3/4] w-[38%] items-end justify-start p-2 transition-transform duration-500 ease-out-soft group-hover/tile:-translate-y-1"
+            className="flex aspect-[3/4] w-[38%] items-end justify-start rounded-lg p-2 transition-transform duration-500 ease-out-soft group-hover/tile:-translate-y-1"
             style={{ background: hex ?? (dark ? 'var(--maple)' : 'var(--oak)') }}
           >
             <span className={cx('wordmark text-[28px]', hex || dark ? 'text-[#131316]' : 'text-[#e4e2dd]')}>{(b.title || 'T').slice(0, 1)}</span>
@@ -64,7 +64,7 @@ export function BoardTile({ b, count, index }: { b: Board; count?: number; index
       </div>
       <div className="mt-2 flex items-baseline gap-2 border-t border-ink pt-1.5">
         <span className="meta shrink-0 !text-ink">{index !== undefined ? String(index + 1).padStart(2, '0') : '—'} /</span>
-        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{b.title || 'Sin título'}</span>
+        <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium">{b.title || 'Sin título'}</span>
       </div>
     </button>
   )
@@ -116,7 +116,7 @@ export function HomeView() {
     <div className="scroll-thin h-full overflow-y-auto" data-scrollable>
       <div className="mx-auto max-w-[1180px] px-8 pt-8 pb-24">
         <header className="panel @container relative overflow-hidden px-[3cqw] pt-5 pb-[1.2cqw]">
-          <div className="flex items-start justify-between text-[11px] font-medium opacity-70">
+          <div className="flex items-start justify-between text-[12.5px] font-medium opacity-70">
             <span>Mesa de trabajo local · {total} {total === 1 ? 'tablero' : 'tableros'}</span>
             <span className="first-letter:uppercase">{today}</span>
           </div>
@@ -127,7 +127,7 @@ export function HomeView() {
 
         <div className="grid grid-cols-1 gap-6 border-b border-rule py-5 md:grid-cols-[1fr_1.3fr_1.6fr]">
           <div className="meta !text-ink">({greeting()})</div>
-          <p className="max-w-sm text-[13px] leading-snug text-ink-2">Ideas, guiones, referencias y proyectos dibujados como un plano: en planta y en alzado. Todo se guarda solo en este ordenador.</p>
+          <p className="max-w-sm text-[14.5px] leading-snug text-ink-2">Ideas, guiones, referencias y proyectos dibujados como un plano: en planta y en alzado. Todo se guarda solo en este ordenador.</p>
           <div className="flex flex-wrap items-start gap-1.5 md:justify-end">
             <Button variant="primary" onClick={() => void app.createBoard({ title: 'Nuevo proyecto', parentId: null }).then((b) => app.openBoard(b.id))}>
               <Plus size={14} /> Nuevo tablero
@@ -171,7 +171,7 @@ export function HomeView() {
                 </div>
                 <div className="display mt-auto pt-10 text-[26px]">{t.name}</div>
                 <div className="mt-2 flex items-end justify-between gap-3">
-                  <div className="text-[12px] leading-snug opacity-60">{t.description}</div>
+                  <div className="text-[13.5px] leading-snug opacity-60">{t.description}</div>
                   <span className="h-3 w-3 shrink-0" style={{ background: t.accent }} />
                 </div>
               </button>
@@ -222,7 +222,7 @@ export function TrashView() {
         trashed.length > 0 &&
         (confirm ? (
           <div className="flex items-center gap-2">
-            <span className="text-[12px] text-ink-2">¿Eliminar definitivamente {trashed.length}?</span>
+            <span className="text-[13.5px] text-ink-2">¿Eliminar definitivamente {trashed.length}?</span>
             <Button variant="danger" onClick={() => void app.emptyTrash().then(() => setConfirm(false))}>
               Vaciar
             </Button>
@@ -276,7 +276,7 @@ function ListPage({ kicker, title, intro, action, children }: { kicker: string; 
           <h1 className="display text-[64px] leading-[0.92]">{title}</h1>
           {action}
         </div>
-        <p className="mt-4 max-w-xl text-[14px] text-ink-2">{intro}</p>
+        <p className="mt-4 max-w-xl text-[15.5px] text-ink-2">{intro}</p>
         <div className="mt-10 border-t border-rule">{children}</div>
       </div>
     </div>
@@ -288,7 +288,7 @@ function Row({ b, meta, children }: { b: Board; meta: string; children: React.Re
     <div className="flex items-center gap-4 border-b border-rule py-3.5">
       <span className="h-3 w-3 rounded-none" style={{ background: accentHex(b.color) ?? 'var(--rule-2)' }} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-medium">{b.title || 'Sin título'}</div>
+        <div className="truncate text-[15.5px] font-medium">{b.title || 'Sin título'}</div>
         <div className="meta mt-0.5">{meta}</div>
       </div>
       <div className="flex gap-1">{children}</div>

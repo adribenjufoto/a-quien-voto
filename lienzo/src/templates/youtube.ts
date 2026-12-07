@@ -1,6 +1,6 @@
 import { TemplateBuilder, h, p, ul } from './builder'
 import { STATUS_META } from '../model/factory'
-import { VIDEO_STATUSES } from '../model/types'
+import { VIDEO_STATUSES, type BoardRole } from '../model/types'
 
 export interface Template {
   id: string
@@ -82,7 +82,7 @@ const researchTpl: Template = {
     tb.column(b, COL, 40, 'Datos clave', [['note', { html: p('<strong>Dato:</strong> ', '<strong>Fuente:</strong> ') }]])
     tb.column(b, COL * 2, 40, 'Citas', [])
     tb.column(b, COL * 3, 40, 'Preguntas abiertas', [['todo', { title: 'Por resolver', items: [] }]])
-    tb.column(b, COL * 4, 40, 'Referencias visuales', [])
+    tb.mosaic(b, COL * 4, 40, 'Referencias visuales', 700)
     return b
   },
 }
@@ -120,13 +120,13 @@ const thumbnailTpl: Template = {
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'olive')
     tb.heading(b, 0, -140, 'Miniatura', 1, 900)
-    tb.column(b, 0, 0, 'Referencias', [])
-    tb.column(b, COL, 0, 'Conceptos', [['note', { html: p('<strong>Emoción:</strong> ', '<strong>Elemento principal:</strong> ', '<strong>Contraste:</strong> ') }]])
-    tb.column(b, COL * 2, 0, 'Texto (≤ 4 palabras)', [])
-    tb.column(b, COL * 3, 0, 'Versiones', [])
+    tb.mosaic(b, 0, 0, 'Moodboard · referencias', 700)
+    tb.column(b, 740, 0, 'Conceptos', [['note', { html: p('<strong>Emoción:</strong> ', '<strong>Elemento principal:</strong> ', '<strong>Contraste:</strong> ') }]])
+    tb.column(b, 740 + COL, 0, 'Texto (≤ 4 palabras)', [])
+    tb.mosaic(b, 740 + COL * 2, 0, 'Versiones', 540)
     const sw = ['#131316', '#e4e2dd', '#d4b27f', '#b4684a']
-    sw.forEach((hex, i) => tb.el(b, 'swatch', COL * 4 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
-    tb.todo(b, COL * 4, 360, 'Revisión final', ['Se lee a 160 px de ancho', 'Una sola idea visual', 'Contraste con la interfaz de YouTube (claro y oscuro)', 'Coherente con el título, sin repetirlo', 'Cara/expresión visible si aplica'], { w: 300 })
+    sw.forEach((hex, i) => tb.el(b, 'swatch', 740 + COL * 2 + 580 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
+    tb.todo(b, 740 + COL * 2 + 580, 360, 'Revisión final', ['Se lee a 160 px de ancho', 'Una sola idea visual', 'Contraste con la interfaz de YouTube (claro y oscuro)', 'Coherente con el título, sin repetirlo', 'Cara/expresión visible si aplica'], { w: 300 })
     return b
   },
 }
@@ -194,27 +194,105 @@ const strategyTpl: Template = {
   },
 }
 
+/** Moodboard block (direction note, references, textures, palette) placed at `y` on a board. */
+function moodboard(tb: TemplateBuilder, b: string, y: number, label: string) {
+  tb.el(b, 'divider', 0, y, { label }, { w: 1660 })
+  tb.note(b, 0, y + 60, h(3, 'Dirección') + p('<strong>Tono:</strong> ', '<strong>Palabras clave:</strong> ', '<strong>Evitar:</strong> '), { w: 280 })
+  tb.mosaic(b, 320, y + 60, 'Referencias', 700)
+  tb.column(b, 1060, y + 60, 'Encuadres, luz y texturas', [], { w: 260 })
+  ;['#131316', '#e4e2dd', '#d4b27f', '#8b9a7c'].forEach((hex, i) => tb.el(b, 'swatch', 1360 + (i % 2) * 160, y + 60 + (i >> 1) * 170, { hex, name: '' }))
+}
+
+/** Sections of a video project, in production order. Each one is a sub-board with a role. */
+export const PROJECT_SECTIONS: { role: BoardRole; title: string; color: string }[] = [
+  { role: 'video:idea', title: 'Idea', color: 'sand' },
+  { role: 'video:research', title: 'Investigación', color: 'sky' },
+  { role: 'video:script', title: 'Guion', color: 'violet' },
+  { role: 'video:storyboard', title: 'Storyboard', color: 'coral' },
+  { role: 'video:recording', title: 'Grabación', color: 'slate' },
+  { role: 'video:editing', title: 'Edición', color: 'sage' },
+  { role: 'video:thumbnail', title: 'Miniatura', color: 'olive' },
+]
+
+function buildSection(tb: TemplateBuilder, parentId: string, role: BoardRole, title: string, color: string): string {
+  switch (role) {
+    case 'video:research': {
+      const id = researchTpl.build(tb, parentId, title)
+      tb.setRole(id, role)
+      return id
+    }
+    case 'video:thumbnail': {
+      const id = thumbnailTpl.build(tb, parentId, title)
+      tb.setRole(id, role)
+      return id
+    }
+    case 'video:storyboard': {
+      const id = storyboardTpl.build(tb, parentId, title)
+      tb.setRole(id, role)
+      moodboard(tb, id, 900, 'Moodboard del storyboard')
+      return id
+    }
+    case 'video:script': {
+      const b = tb.board(title, parentId, color, role)
+      tb.el(b, 'script', 0, 0, {}, { w: 360 })
+      return b
+    }
+    case 'video:idea': {
+      const b = tb.board(title, parentId, color, role)
+      tb.heading(b, 0, -140, 'Idea', 1, 900)
+      ;['La idea en una frase', 'Para quién es', 'Por qué ahora · por qué yo', 'Qué lo hace diferente'].forEach((q, i) =>
+        tb.note(b, (i % 2) * 300, Math.floor(i / 2) * 190, h(3, q) + p(''), { w: 280 }),
+      )
+      tb.column(b, 640, 0, 'Ideas sueltas y datos curiosos', [], { w: 300 })
+      tb.column(b, 980, 0, 'Vídeos parecidos', [], { w: 300 })
+      return b
+    }
+    case 'video:recording': {
+      const b = tb.board(title, parentId, color, role)
+      tb.heading(b, 0, -140, 'Grabación', 1, 900)
+      tb.todo(b, 0, 0, 'Material', ['Cámara y baterías cargadas', 'Tarjetas de memoria vacías', 'Micrófono', 'Iluminación', 'Trípode / estabilizador'], { w: 280 })
+      tb.column(b, 320, 0, 'Lista de planos', [], { w: 300 })
+      tb.note(b, 660, 0, h(3, 'Localizaciones, fechas y permisos') + p(''), { w: 300 })
+      tb.todo(b, 660, 200, 'Plan de rodaje', [], { w: 300 })
+      return b
+    }
+    case 'video:editing': {
+      const b = tb.board(title, parentId, color, role)
+      tb.heading(b, 0, -140, 'Edición', 1, 900)
+      tb.todo(b, 0, 0, 'Montaje', ['Selección de tomas', 'Montaje en bruto', 'Ritmo y cortes', 'Música y efectos de sonido', 'Rótulos y gráficos', 'Corrección de color', 'Mezcla de audio', 'Subtítulos', 'Exportación y revisión'], { w: 300 })
+      tb.column(b, 340, 0, 'Notas de montaje', [], { w: 300 })
+      tb.column(b, 680, 0, 'Música y recursos', [], { w: 300 })
+      return b
+    }
+    default:
+      return tb.board(title, parentId, color, role)
+  }
+}
+
 const videoPlanTpl: Template = {
   id: 'video-plan',
-  name: 'Planificación de vídeo',
-  description: 'Un vídeo completo: ficha de proyecto, títulos, hooks, recursos y subtableros de guion, investigación, storyboard y miniatura.',
+  name: 'Proyecto de vídeo',
+  description: 'Un vídeo como proyecto: ficha con su fase, y secciones de idea, investigación, guion, storyboard, grabación, edición y miniatura (con moodboards).',
   category: 'YouTube',
   accent: '#d4b27f',
   build(tb, parentId, title, opts) {
-    const b = tb.board(title, parentId, 'sand')
+    const b = tb.board(title, parentId, 'sand', 'video')
     tb.heading(b, 0, -160, title, 1, 900)
     if (!opts?.withoutProjectCard) tb.el(b, 'videoProject', 0, -60, { title, status: 'idea', boardId: b }, { w: 320 })
     else tb.note(b, 0, -60, p('La ficha de este vídeo vive en el tablero padre.'), { w: 320 })
-    tb.column(b, 380, -60, 'Títulos alternativos', [], { w: 280 })
-    tb.column(b, 700, -60, 'Hooks', [], { w: 280 })
-    tb.column(b, 1020, -60, 'Recursos y enlaces', [], { w: 280 })
-    tb.heading(b, 0, 220, 'Espacios de trabajo', 3, 600)
-    const sub: [string, Template][] = [['Investigación', researchTpl], ['Guion', scriptTpl], ['Storyboard', storyboardTpl], ['Miniatura', thumbnailTpl]]
-    sub.forEach(([name, t], i) => {
-      const id = t.build(tb, b, name)
-      tb.el(b, 'board', i * 200, 280, { boardId: id })
+    tb.note(
+      b,
+      360,
+      -60,
+      h(3, 'Cómo funciona') +
+        p('Este tablero es el proyecto del vídeo. Cada sección de abajo es un espacio propio; entra desde aquí o desde las pestañas de arriba.', 'La <strong>fase</strong> de la ficha dice en qué punto está el vídeo (Idea → Publicado). Cámbiala cuando avances.'),
+      { w: 420 },
+    )
+    tb.heading(b, 0, 240, 'Secciones', 3, 600)
+    PROJECT_SECTIONS.forEach(({ role, title: name, color }, i) => {
+      const id = buildSection(tb, b, role, name, color)
+      tb.el(b, 'board', i * 190, 300, { boardId: id })
     })
-    tb.todo(b, 820, 280, 'Producción', ['Investigación cerrada', 'Guion final', 'Grabación', 'Edición', 'Miniatura', 'Título y descripción', 'Programar publicación'], { w: 300 })
     return b
   },
 }
@@ -247,11 +325,11 @@ const moodboardTpl: Template = {
   build(tb, parentId, title) {
     const b = tb.board(title, parentId, 'rose')
     tb.heading(b, 0, -140, title, 1, 900)
-    tb.el(b, 'divider', 0, -50, { label: 'Dirección' }, { w: 900 })
+    tb.el(b, 'divider', 0, -50, { label: 'Dirección' }, { w: 1400 })
     tb.note(b, 0, 0, p('<strong>Tono:</strong> ', '<strong>Palabras clave:</strong> ', '<strong>Evitar:</strong> '), { w: 280 })
-    tb.column(b, 320, 0, 'Referencias', [], { w: 300 })
-    tb.column(b, 660, 0, 'Texturas y tipografía', [], { w: 240 })
-    ;['#131316', '#e4e2dd', '#c3958a', '#8b9a7c'].forEach((hex, i) => tb.el(b, 'swatch', 940 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
+    tb.mosaic(b, 320, 0, 'Referencias', 940)
+    tb.column(b, 1300, 0, 'Texturas y tipografía', [], { w: 240 })
+    ;['#131316', '#e4e2dd', '#c3958a', '#8b9a7c'].forEach((hex, i) => tb.el(b, 'swatch', 1580 + (i % 2) * 160, (i >> 1) * 170, { hex, name: '' }))
     return b
   },
 }

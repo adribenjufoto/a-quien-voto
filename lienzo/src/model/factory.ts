@@ -1,5 +1,17 @@
 import { newId } from '../lib/ids'
-import type { AnyElement, Board, BoardElement, BoardKind, Connection, ElementDataMap, ElementType, VideoStatus } from './types'
+import type { AnyElement, Board, BoardElement, BoardKind, Connection, ElementDataMap, ElementType, ScriptSection, VideoStatus } from './types'
+
+/** Default script structure (storytelling arc). Hints are guidance only; the user's text goes in `html`. */
+export const defaultScriptSections = (): ScriptSection[] =>
+  (
+    [
+      ['Hook · 0–15 s', 'La primera frase decide si se quedan. Abre con una pregunta, un dato que sorprenda, una imagen o un conflicto.'],
+      ['Planteamiento', 'Sitúa al espectador: de qué va, por qué importa y qué va a descubrir si se queda (la promesa).'],
+      ['Desarrollo', 'Los bloques del contenido, de menos a más. Cada bloque responde a una pregunta y abre la siguiente.'],
+      ['Giro / clímax', 'La revelación, la comparación o el momento por el que vale la pena el vídeo.'],
+      ['Cierre y llamada a la acción', 'Cierra la promesa del principio y propone un solo siguiente paso.'],
+    ] as const
+  ).map(([title, hint]) => ({ id: newId(), title, hint, html: '' }))
 
 export const DEFAULT_WIDTH: Record<ElementType, number> = {
   note: 260,
@@ -16,6 +28,7 @@ export const DEFAULT_WIDTH: Record<ElementType, number> = {
   code: 380,
   swatch: 150,
   videoProject: 300,
+  script: 320,
 }
 
 export const defaultData = <T extends ElementType>(type: T): ElementDataMap[T] => {
@@ -45,6 +58,7 @@ export const defaultData = <T extends ElementType>(type: T): ElementDataMap[T] =
       tasks: [],
       boardId: null,
     },
+    script: { draft: '', sections: defaultScriptSections() },
   }
   return structuredClone(d[type])
 }
@@ -96,6 +110,7 @@ export function makeBoard(title: string, parentId: string | null, kind: BoardKin
     openedAt: null,
     sort: now,
     viewport: null,
+    role: null,
     ...extra,
   }
 }
@@ -145,4 +160,5 @@ export const TYPE_LABEL: Record<ElementType, string> = {
   code: 'Código',
   swatch: 'Color',
   videoProject: 'Proyecto de vídeo',
+  script: 'Guion',
 }

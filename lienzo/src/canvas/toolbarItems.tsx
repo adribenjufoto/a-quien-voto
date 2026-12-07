@@ -8,12 +8,14 @@ import {
   Heading,
   Image as ImageIcon,
   LayoutDashboard,
+  LayoutGrid,
   Link2,
   Minus,
   MoveUpRight,
   Palette,
   StickyNote,
   MonitorPlay,
+  ScrollText,
   type LucideIcon,
 } from 'lucide-react'
 import { addElement, addFiles, addFreeLine, viewportCenter } from '../store/actions'
@@ -30,14 +32,14 @@ export interface CreateItem {
   create(pos?: { x: number; y: number }): void
 }
 
-const pickFiles = (accept: string, pos?: { x: number; y: number }) => {
+export const pickFiles = (accept: string, pos?: { x: number; y: number }, columnId?: string) => {
   const input = document.createElement('input')
   input.type = 'file'
   input.multiple = true
   input.accept = accept
   input.onchange = () => {
     const files = [...(input.files ?? [])]
-    if (files.length) void addFiles(files, pos ?? viewportCenter())
+    if (files.length) void addFiles(files, pos ?? viewportCenter(), { columnId })
   }
   input.click()
 }
@@ -56,6 +58,7 @@ export const CREATE_ITEMS: CreateItem[] = [
   { id: 'todo', label: 'Lista de tareas', icon: CheckSquare, key: 't', menu: true, group: 'basic', create: (p) => addElement('todo', p, {}, { edit: true, center: !p }) },
   { id: 'heading', label: 'Encabezado', icon: Heading, key: 'h', menu: true, group: 'basic', create: (p) => addElement('heading', p, {}, { edit: true, center: !p }) },
   { id: 'column', label: 'Columna', icon: Columns3, key: 'c', menu: true, group: 'structure', create: (p) => addElement('column', p, {}, { edit: true, center: !p }) },
+  { id: 'mosaic', label: 'Mosaico (moodboard)', icon: LayoutGrid, key: 'm', menu: true, group: 'structure', create: (p) => addElement('column', p, { title: 'Moodboard', layout: 'masonry' }, { extra: { w: 760 }, center: !p }) },
   { id: 'board', label: 'Tablero', icon: LayoutDashboard, key: 'b', menu: true, group: 'structure', create: (p) => void createBoardCard(p) },
   { id: 'line', label: 'Flecha', icon: MoveUpRight, key: 'l', menu: false, group: 'structure', create: () => addFreeLine() },
   { id: 'divider', label: 'Separador', icon: Minus, menu: true, group: 'structure', create: (p) => addElement('divider', p, {}, { edit: true, center: !p }) },
@@ -69,5 +72,9 @@ export const CREATE_ITEMS: CreateItem[] = [
   { id: 'videoProject', label: 'Proyecto de vídeo', icon: Clapperboard, key: 'p', menu: true, group: 'youtube', create: (p) => {
     const el = addElement('videoProject', p, { title: '' }, { center: !p })
     if (el) useApp.setState({ projectDrawer: { elementId: el.id, boardId: el.boardId } })
+  } },
+  { id: 'script', label: 'Guion', icon: ScrollText, key: 'g', menu: true, group: 'youtube', create: (p) => {
+    const el = addElement('script', p, {}, { center: !p })
+    if (el) useApp.setState({ scriptOpen: el.id })
   } },
 ]

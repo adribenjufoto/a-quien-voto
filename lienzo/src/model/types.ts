@@ -23,7 +23,11 @@ export interface Board {
   openedAt: number | null
   sort: number
   viewport: Viewport | null
+  /** What the board is for inside a structure, e.g. 'video' (project root) or 'video:script'. */
+  role: BoardRole | null
 }
+
+export type BoardRole = 'video' | 'video:idea' | 'video:research' | 'video:script' | 'video:storyboard' | 'video:recording' | 'video:editing' | 'video:thumbnail'
 
 export type ElementType =
   | 'note'
@@ -40,6 +44,7 @@ export type ElementType =
   | 'code'
   | 'swatch'
   | 'videoProject'
+  | 'script'
 
 export const VIDEO_STATUSES = [
   'idea',
@@ -74,7 +79,7 @@ export interface ElementDataMap {
   link: { url: string; title: string; description: string }
   youtube: { url: string; videoId: string; title: string; notes: string }
   file: { assetId: string; name: string; size: number; mime: string }
-  column: { title: string; collapsed: boolean }
+  column: { title: string; collapsed: boolean; layout?: 'stack' | 'masonry' }
   board: { boardId: string }
   heading: { text: string; level: 1 | 2 | 3 }
   divider: { label: string }
@@ -92,6 +97,18 @@ export interface ElementDataMap {
     tasks: TodoItem[]
     boardId: string | null // optional linked workspace board
   }
+  /** Long-form script: a free draft ("blank page") plus an ordered structure of sections. */
+  script: {
+    draft: string // html
+    sections: ScriptSection[]
+  }
+}
+
+export interface ScriptSection {
+  id: string
+  title: string
+  hint: string
+  html: string
 }
 
 export interface BoardElement<T extends ElementType = ElementType> {

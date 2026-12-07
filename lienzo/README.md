@@ -88,7 +88,7 @@ Pega (`Ctrl/⌘ V`) imágenes, URLs (se convierten en enlaces o referencias de Y
 
 ## Privacidad
 
-Sin cuentas, sin analítica, sin servidores propios. Las únicas peticiones a Internet son opcionales y solo si hay conexión: miniaturas de YouTube (`i.ytimg.com`), título de un vídeo (`noembed.com`) y el reproductor embebido (`youtube-nocookie.com`). Todo lo demás funciona sin conexión.
+Sin cuentas, sin analítica, sin servidores propios. Las únicas peticiones a Internet son opcionales y solo si hay conexión: miniaturas de YouTube (`i.ytimg.com`), título de un vídeo (`noembed.com`) y el reproductor (`youtube-nocookie.com` en navegador; en escritorio el vídeo se abre en una ventana propia de la app con `youtube.com`). Todo lo demás funciona sin conexión.
 
 ## Documentación
 

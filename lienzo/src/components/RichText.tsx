@@ -15,10 +15,7 @@ interface Props {
 /** Tiptap editor, mounted only while a card is being edited (keeps big boards light). */
 export function RichTextEditor({ html, onChange, onExit, placeholder = 'Escribe algo…' }: Props) {
   const editor = useEditor({
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, defaultProtocol: 'https' } }),
-      Placeholder.configure({ placeholder }),
-    ],
+    extensions: extensions(placeholder),
     content: html,
     autofocus: 'end',
     shouldRerenderOnTransaction: true,
@@ -47,7 +44,7 @@ export function RichTextEditor({ html, onChange, onExit, placeholder = 'Escribe 
   )
 }
 
-function FormatBar({ editor }: { editor: Editor }) {
+export function FormatBar({ editor, className, extra }: { editor: Editor; className?: string; extra?: React.ReactNode }) {
   const btn = (label: string, icon: React.ReactNode, active: boolean, run: () => void) => (
     <button
       key={label}
@@ -66,7 +63,7 @@ function FormatBar({ editor }: { editor: Editor }) {
   const [link, setLink] = useState<string | null>(null)
   const c = () => editor.chain().focus()
   return (
-    <div className="pop-in absolute -top-11 left-0 z-10 flex items-center gap-0.5 rounded-none border border-rule bg-surface p-1 shadow-pop">
+    <div className={className ?? 'pop-in absolute -top-11 left-0 z-10 flex items-center gap-0.5 rounded-none border border-rule bg-surface p-1 shadow-pop'}>
       {btn('Negrita (Ctrl+B)', <Bold size={14} />, editor.isActive('bold'), () => c().toggleBold().run())}
       {btn('Cursiva (Ctrl+I)', <Italic size={14} />, editor.isActive('italic'), () => c().toggleItalic().run())}
       {btn('Subrayado (Ctrl+U)', <Underline size={14} />, editor.isActive('underline'), () => c().toggleUnderline().run())}
@@ -89,7 +86,7 @@ function FormatBar({ editor }: { editor: Editor }) {
           autoFocus
           value={link}
           placeholder="https://…"
-          className="ml-1 h-7 w-44 rounded-none border border-rule bg-surface-2 px-2 text-[12px] outline-none focus:border-ink"
+          className="ml-1 h-7 w-44 rounded-none border border-rule bg-surface-2 px-2 text-[13.5px] outline-none focus:border-ink"
           onChange={(e) => setLink(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -107,6 +104,49 @@ function FormatBar({ editor }: { editor: Editor }) {
           onBlur={() => setLink(null)}
         />
       )}
+      {extra}
     </div>
   )
+}
+
+const extensions = (placeholder: string) => [
+  StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, defaultProtocol: 'https' } }),
+  Placeholder.configure({ placeholder }),
+]
+
+/**
+ * Always-mounted document editor (script pages). Content is read once on mount;
+ * `onReady` hands the editor to the parent (e.g. to move a selection elsewhere).
+ */
+export function DocEditor({
+  html,
+  onChange,
+  placeholder = 'Escribe…',
+  className = 'rt',
+  autofocus = false,
+  onReady,
+  onFocus,
+}: {
+  html: string
+  onChange: (html: string) => void
+  placeholder?: string
+  className?: string
+  autofocus?: boolean
+  onReady?: (e: Editor) => void
+  onFocus?: (e: Editor) => void
+}) {
+  const editor = useEditor({
+    extensions: extensions(placeholder),
+    content: html,
+    autofocus: autofocus ? 'end' : false,
+    shouldRerenderOnTransaction: true,
+    editorProps: { attributes: { class: className } },
+    onUpdate: ({ editor }) => onChange(editor.isEmpty ? '' : editor.getHTML()),
+    onFocus: ({ editor }) => onFocus?.(editor),
+  })
+  useEffect(() => {
+    if (editor) onReady?.(editor)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor])
+  return <EditorContent editor={editor} />
 }

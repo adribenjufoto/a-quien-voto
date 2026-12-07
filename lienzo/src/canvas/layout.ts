@@ -23,6 +23,15 @@ export const childrenOf = (elements: Record<string, AnyElement>, columnId: strin
     .filter((e) => e.parentId === columnId)
     .sort((a, b) => a.order - b.order)
 
+/** Masonry ("mosaic") columns: lane count follows the width. */
+export const MASONRY_LANE_MIN = 210
+export const isMasonry = (e: AnyElement) => e.type === 'column' && (e.data as { layout?: string }).layout === 'masonry'
+export const masonryLanes = (w: number) => Math.max(1, Math.floor((w - COLUMN.pad * 2 + COLUMN.gap) / (MASONRY_LANE_MIN + COLUMN.gap)))
+export const masonryLaneWidth = (w: number) => {
+  const n = masonryLanes(w)
+  return (w - COLUMN.pad * 2 - COLUMN.gap * (n - 1)) / n
+}
+
 let cache: { els: unknown; measured: unknown; rects: Map<string, Rect> } | null = null
 
 /** World-space rectangles of every element, including ones stacked inside columns. */
@@ -42,12 +51,28 @@ export function computeRects(elements: Record<string, AnyElement>, measured: Mea
     if (e.type === 'column') {
       const list = (kids.get(e.id) ?? []).sort((a, b) => a.order - b.order)
       const collapsed = (e.data as { collapsed: boolean }).collapsed
-      let y = e.y + COLUMN.header + COLUMN.pad
-      const cw = e.w - COLUMN.pad * 2
-      for (const c of list) {
-        const h = measured[c.id]?.h ?? FALLBACK_H[c.type] ?? 96
-        if (!collapsed) rects.set(c.id, { x: e.x + COLUMN.pad, y, w: cw, h })
-        y += h + COLUMN.gap
+      const top = e.y + COLUMN.header + COLUMN.pad
+      let y = top
+      if (isMasonry(e)) {
+        // Pinterest-style: each card goes to the currently shortest lane, in order.
+        const n = masonryLanes(e.w)
+        const lw = masonryLaneWidth(e.w)
+        const lanes = new Array<number>(n).fill(top)
+        for (const c of list) {
+          const h = measured[c.id]?.h ?? FALLBACK_H[c.type] ?? 96
+          let k = 0
+          for (let i = 1; i < n; i++) if (lanes[i] < lanes[k] - 0.5) k = i
+          if (!collapsed) rects.set(c.id, { x: e.x + COLUMN.pad + k * (lw + COLUMN.gap), y: lanes[k], w: lw, h })
+          lanes[k] += h + COLUMN.gap
+        }
+        y = Math.max(...lanes)
+      } else {
+        const cw = e.w - COLUMN.pad * 2
+        for (const c of list) {
+          const h = measured[c.id]?.h ?? FALLBACK_H[c.type] ?? 96
+          if (!collapsed) rects.set(c.id, { x: e.x + COLUMN.pad, y, w: cw, h })
+          y += h + COLUMN.gap
+        }
       }
       const bodyH = collapsed ? 0 : Math.max(COLUMN.minBody, y - (e.y + COLUMN.header + COLUMN.pad) - (list.length ? COLUMN.gap : 0)) + COLUMN.pad * 2
       rects.set(e.id, { x: e.x, y: e.y, w: e.w, h: measured[e.id]?.h ?? COLUMN.header + bodyH })

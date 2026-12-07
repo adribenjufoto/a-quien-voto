@@ -106,15 +106,15 @@ function SearchBody({ onClose }: { onClose: () => void }) {
             >
               <span className="meta mt-0.5 w-20 shrink-0">{h.kind === 'board' ? 'Tablero' : TYPE_LABEL[h.type!]}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-medium">{h.title || 'Sin título'}</span>
-                {h.snippet && <span className="mt-0.5 block truncate text-[12px] text-ink-2">{h.snippet}</span>}
+                <span className="block truncate text-[15.5px] font-medium">{h.title || 'Sin título'}</span>
+                {h.snippet && <span className="mt-0.5 block truncate text-[13.5px] text-ink-2">{h.snippet}</span>}
                 <span className="meta mt-1 block truncate normal-case">{crumbs.map((c) => c.title).join(' / ')}</span>
               </span>
               {i === active && <CornerDownLeft size={13} className="mt-1 text-ink-3" />}
             </button>
           )
         })}
-        {!empty && !hits.length && <div className="px-3 py-6 text-[13px] text-ink-3">Sin resultados para «{q}».</div>}
+        {!empty && !hits.length && <div className="px-3 py-6 text-[14.5px] text-ink-3">Sin resultados para «{q}».</div>}
       </div>
     </div>
   )
@@ -160,7 +160,7 @@ export function TemplatesDialog() {
             <div key={cat} className="mb-3">
               <div className="meta px-3 py-2">{cat}</div>
               {TEMPLATES.filter((x) => x.category === cat).map((x) => (
-                <button key={x.id} onClick={() => setSel(x.id)} onDoubleClick={() => void create()} className={cx('flex w-full items-center gap-3 rounded-none px-3 py-2 text-left text-[13px]', sel === x.id ? 'bg-ink text-paper' : 'hover:bg-ink/[0.05]')}>
+                <button key={x.id} onClick={() => setSel(x.id)} onDoubleClick={() => void create()} className={cx('flex w-full items-center gap-3 rounded-none px-3 py-2 text-left text-[14.5px]', sel === x.id ? 'bg-ink text-paper' : 'hover:bg-ink/[0.05]')}>
                   <span className="h-2 w-2 shrink-0 rounded-none" style={{ background: x.accent }} />
                   {x.name}
                 </button>
@@ -171,14 +171,14 @@ export function TemplatesDialog() {
         <div className="flex flex-1 flex-col p-8">
           <div className="meta">{t.category}</div>
           <div className="display mt-3 text-[48px] leading-[0.95]">{t.name}</div>
-          <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-2">{t.description}</p>
+          <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-ink-2">{t.description}</p>
           <div className="mt-6 h-24 w-full rounded-none" style={{ background: `linear-gradient(90deg, ${t.accent} 0 30%, var(--surface-2) 30% 100%)` }} />
           <label className="mt-8 block">
             <span className="meta">Nombre</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void create()} placeholder={t.name} className="field mt-1 text-[15px]" />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void create()} placeholder={t.name} className="field mt-1 text-[16.5px]" />
           </label>
           <div className="mt-auto flex items-center justify-between pt-6">
-            <span className="text-[12px] text-ink-3">{parent ? `Se creará dentro de «${parent.title}»` : 'Se creará como proyecto nuevo'}</span>
+            <span className="text-[13.5px] text-ink-3">{parent ? `Se creará dentro de «${parent.title}»` : 'Se creará como proyecto nuevo'}</span>
             <Button variant="primary" disabled={busy} onClick={() => void create()}>
               <LayoutDashboard size={14} /> Crear
             </Button>
@@ -232,7 +232,7 @@ function SettingsBody() {
         <div className="meta mb-3">Apariencia</div>
         <div className="inline-flex rounded-none border border-rule p-0.5">
           {(['light', 'dark', 'system'] as Theme[]).map((t) => (
-            <button key={t} onClick={() => app.setTheme(t)} className={cx('h-7 rounded-none px-3 text-[12px]', theme === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
+            <button key={t} onClick={() => app.setTheme(t)} className={cx('h-7 rounded-none px-3 text-[13.5px]', theme === t ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink')}>
               {{ light: 'Claro', dark: 'Oscuro', system: 'Sistema' }[t]}
             </button>
           ))}
@@ -249,7 +249,7 @@ function SettingsBody() {
             <Upload size={14} /> Importar proyecto
           </Button>
         </div>
-        <p className="mt-3 text-[12px] leading-relaxed text-ink-3">Un archivo .lienzo es un zip con tus datos en JSON y todos los archivos multimedia. Importar añade copias, nunca sobrescribe lo existente.</p>
+        <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">Un archivo .lienzo es un zip con tus datos en JSON y todos los archivos multimedia. Importar añade copias, nunca sobrescribe lo existente.</p>
       </section>
 
       <section className="px-6 py-5">
@@ -275,18 +275,18 @@ function SettingsBody() {
             </Button>
           </div>
         </div>
-        <p className="mb-3 text-[12px] leading-relaxed text-ink-3">
+        <p className="mb-3 text-[13.5px] leading-relaxed text-ink-3">
           Se crea una copia automática al día (se conservan las 15 últimas). Restaurar reemplaza todos los datos actuales, pero antes se guarda una copia de seguridad del estado actual.
           {location && (
             <>
               <br />
-              <HardDrive size={11} className="mr-1 inline" /> <span className="font-mono">{location}</span>
+              <HardDrive size={11} className="mr-1 inline" /> <span className="font-sans tabular-nums">{location}</span>
             </>
           )}
         </p>
         {confirm && (
           <div className="mb-3 flex items-center justify-between gap-3 rounded-none border border-signal bg-signal-soft px-4 py-3">
-            <span className="text-[13px]">¿Reemplazar todos los datos por {confirm.startsWith('file:') ? `«${confirm.slice(5)}»` : 'esta copia'}?</span>
+            <span className="text-[14.5px]">¿Reemplazar todos los datos por {confirm.startsWith('file:') ? `«${confirm.slice(5)}»` : 'esta copia'}?</span>
             <div className="flex gap-2">
               <Button
                 variant="danger"
@@ -307,11 +307,11 @@ function SettingsBody() {
           </div>
         )}
         <div className="border-t border-rule">
-          {backups.length === 0 && <div className="py-4 text-[13px] text-ink-3">Todavía no hay copias.</div>}
+          {backups.length === 0 && <div className="py-4 text-[14.5px] text-ink-3">Todavía no hay copias.</div>}
           {backups.map((b) => (
             <div key={b.key} className="flex items-center gap-3 border-b border-rule py-2.5">
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium">{formatDate(b.createdAt)}</div>
+                <div className="text-[14.5px] font-medium">{formatDate(b.createdAt)}</div>
                 <div className="meta mt-0.5">
                   {reasonLabel[b.reason] ?? b.reason} · {formatBytes(b.size)}
                 </div>
@@ -333,7 +333,7 @@ function SettingsBody() {
       <section className="border-t border-rule bg-surface-2 px-6 py-5">
         <div className="flex items-start gap-3">
           <ShieldCheck size={16} className="mt-0.5 text-ink-2" />
-          <div className="text-[12px] leading-relaxed text-ink-2">
+          <div className="text-[13.5px] leading-relaxed text-ink-2">
             <strong className="text-ink">Privado y local.</strong> Sin cuentas, sin servidores, sin telemetría. Todo se guarda en {platform?.kind === 'desktop' ? 'una base de datos SQLite en tu carpeta de datos de la aplicación' : 'el almacenamiento local de este navegador (SQLite + IndexedDB)'}. Solo se usa Internet, si está disponible, para miniaturas y títulos de YouTube.
           </div>
         </div>
@@ -406,7 +406,7 @@ export function ShortcutsDialog() {
           <div key={group}>
             <div className="meta mb-3">{group}</div>
             {rows.map(([k, label]) => (
-              <div key={label} className="flex items-center justify-between gap-3 border-b border-rule py-1.5 text-[12px]">
+              <div key={label} className="flex items-center justify-between gap-3 border-b border-rule py-1.5 text-[13.5px]">
                 <span className="text-ink-2">{label}</span>
                 <Kbd>{k}</Kbd>
               </div>

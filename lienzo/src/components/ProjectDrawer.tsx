@@ -9,8 +9,7 @@ import { newId } from '../lib/ids'
 import { useAssetUrl } from '../lib/hooks'
 import { TodoList } from '../canvas/elements/StructureCards'
 import { AutoText } from '../canvas/elements/TextCards'
-import { applyTemplate } from '../templates/apply'
-import { TEMPLATES } from '../templates/youtube'
+import { createSectionsFor } from '../youtube/project'
 import { Button, IconButton, cx } from './ui'
 
 type VP = ElementDataMap['videoProject']
@@ -95,11 +94,11 @@ export function ProjectDrawer() {
                 onClick={() => save({ status: s })}
                 className={cx('flex h-12 flex-col items-start justify-between rounded-none border px-2 py-1.5 text-left transition-colors', d.status === s ? 'border-ink bg-ink text-paper' : 'border-rule hover:border-ink-3')}
               >
-                <span className="flex w-full items-center justify-between font-mono text-[9px] opacity-60">
+                <span className="flex w-full items-center justify-between font-sans tabular-nums text-[10.5px] opacity-60">
                   {STATUS_META[s].index}
                   <span className="h-1.5 w-1.5 rounded-none" style={{ background: STATUS_META[s].hex }} />
                 </span>
-                <span className="text-[11px] font-medium">{STATUS_META[s].label}</span>
+                <span className="text-[12.5px] font-medium">{STATUS_META[s].label}</span>
               </button>
             ))}
           </div>
@@ -107,9 +106,9 @@ export function ProjectDrawer() {
 
         <Field label="Fecha de publicación">
           <div className="flex items-center gap-2">
-            <input type="date" value={d.publishDate ?? ''} onChange={(e) => save({ publishDate: e.target.value || null })} className="field max-w-[200px] font-mono text-[13px]" />
+            <input type="date" value={d.publishDate ?? ''} onChange={(e) => save({ publishDate: e.target.value || null })} className="field max-w-[200px] font-sans tabular-nums text-[14.5px]" />
             {d.publishDate && (
-              <button onClick={() => save({ publishDate: null })} className="text-[12px] text-ink-3 hover:text-ink">
+              <button onClick={() => save({ publishDate: null })} className="text-[13.5px] text-ink-3 hover:text-ink">
                 Quitar
               </button>
             )}
@@ -125,15 +124,15 @@ export function ProjectDrawer() {
         </Field>
 
         <Field label="Notas">
-          <AutoText value={d.notes} rows={3} placeholder="Ángulo, público, ideas sueltas…" onChange={(notes) => save({ notes }, 'notes')} className="min-h-[60px] rounded-none border border-rule px-3 py-2 text-[13px] leading-relaxed focus:border-ink" />
+          <AutoText value={d.notes} rows={3} placeholder="Ángulo, público, ideas sueltas…" onChange={(notes) => save({ notes }, 'notes')} className="min-h-[60px] rounded-none border border-rule px-3 py-2 text-[14.5px] leading-relaxed focus:border-ink" />
         </Field>
 
         <Field label="Referencias y recursos">
           <div className="space-y-2">
             {d.links.map((l) => (
               <div key={l.id} className="group/l flex items-center gap-2">
-                <input value={l.label} placeholder="Nombre" onChange={(e) => save({ links: d.links.map((x) => (x.id === l.id ? { ...x, label: e.target.value } : x)) }, `link-l-${l.id}`)} className="field w-32 text-[13px]" />
-                <input value={l.url} placeholder="https://…" onChange={(e) => save({ links: d.links.map((x) => (x.id === l.id ? { ...x, url: e.target.value } : x)) }, `link-u-${l.id}`)} className="field flex-1 font-mono text-[12px]" />
+                <input value={l.label} placeholder="Nombre" onChange={(e) => save({ links: d.links.map((x) => (x.id === l.id ? { ...x, label: e.target.value } : x)) }, `link-l-${l.id}`)} className="field w-32 text-[14.5px]" />
+                <input value={l.url} placeholder="https://…" onChange={(e) => save({ links: d.links.map((x) => (x.id === l.id ? { ...x, url: e.target.value } : x)) }, `link-u-${l.id}`)} className="field flex-1 font-sans tabular-nums text-[13.5px]" />
                 {l.url && (
                   <IconButton label="Abrir" onClick={() => void useApp.getState().platform?.openExternal(l.url)}>
                     <ArrowUpRight size={14} />
@@ -144,7 +143,7 @@ export function ProjectDrawer() {
                 </IconButton>
               </div>
             ))}
-            <button onClick={() => save({ links: [...d.links, { id: newId(), url: '', label: '' }] })} className="flex items-center gap-2 text-[12px] text-ink-3 hover:text-ink">
+            <button onClick={() => save({ links: [...d.links, { id: newId(), url: '', label: '' }] })} className="flex items-center gap-2 text-[13.5px] text-ink-3 hover:text-ink">
               <Plus size={13} /> Añadir referencia
             </button>
           </div>
@@ -154,7 +153,7 @@ export function ProjectDrawer() {
           <TodoList items={d.tasks} mergeKey="tasks" onChange={(tasks, k) => save({ tasks }, k ?? 'tasks')} />
         </Field>
 
-        <Field label="Espacio de trabajo">
+        <Field label="Proyecto">
           {workspace ? (
             <Button variant="outline" onClick={() => void useApp.getState().openBoard(workspace.id)}>
               <LayoutDashboard size={14} /> Abrir «{workspace.title}»
@@ -164,16 +163,15 @@ export function ProjectDrawer() {
               <Button
                 variant="outline"
                 onClick={async () => {
-                  const tpl = TEMPLATES.find((t) => t.id === 'video-plan')!
-                  const id = await applyTemplate(tpl, el.boardId, d.title || 'Vídeo sin título', { x: el.x + el.w + 40, y: el.y }, { withoutProjectCard: true })
-                  save({ boardId: id })
+                  const id = await createSectionsFor(el)
+                  if (useBoard.getState().boardId !== el.boardId) setRemote({ ...el, data: { ...el.data, boardId: id } })
                 }}
               >
-                <LayoutDashboard size={14} /> Crear tablero de producción
+                <LayoutDashboard size={14} /> Crear secciones del proyecto
               </Button>
             </div>
           )}
-          <p className="mt-2 text-[12px] text-ink-3">Un subtablero con guion, investigación, storyboard y miniatura para este vídeo.</p>
+          <p className="mt-2 text-[14.5px] text-ink-3">Idea, investigación, guion, storyboard, grabación, edición y miniatura, cada una con su espacio.</p>
         </Field>
       </div>
     </aside>
@@ -198,7 +196,7 @@ function StringList({ values, onChange, placeholder, counter, multiline }: { val
           <span className="meta mt-2 w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
           <div className="flex-1">
             {multiline ? (
-              <AutoText value={v} placeholder={placeholder} autoFocus={focus === i} onChange={(nv) => onChange(values.map((x, j) => (j === i ? nv : x)), `s${i}`)} className="border-b border-rule py-1.5 text-[13px] leading-snug focus:border-ink" />
+              <AutoText value={v} placeholder={placeholder} autoFocus={focus === i} onChange={(nv) => onChange(values.map((x, j) => (j === i ? nv : x)), `s${i}`)} className="border-b border-rule py-1.5 text-[14.5px] leading-snug focus:border-ink" />
             ) : (
               <input
                 ref={(r) => {
@@ -216,7 +214,7 @@ function StringList({ values, onChange, placeholder, counter, multiline }: { val
                     setFocus(i + 1)
                   }
                 }}
-                className="field text-[13px]"
+                className="field text-[14.5px]"
               />
             )}
             {counter && v.length > 0 && <div className={cx('meta mt-0.5', v.length > 60 && '!text-signal')}>{v.length} car.</div>}
@@ -231,7 +229,7 @@ function StringList({ values, onChange, placeholder, counter, multiline }: { val
           onChange([...values, ''])
           setFocus(values.length)
         }}
-        className="flex items-center gap-2 text-[12px] text-ink-3 hover:text-ink"
+        className="flex items-center gap-2 text-[13.5px] text-ink-3 hover:text-ink"
       >
         <Plus size={13} /> Añadir
       </button>

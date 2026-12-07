@@ -28,8 +28,11 @@ Leyenda: ✅ hecho y probado · 🟡 hecho, prueba manual pendiente en hardware 
 - ✅ Tauri: SQLite nativo, archivos en `$APPDATA`, CSP, iconos, `.deb`
 - ✅ Instaladores macOS/Windows/Linux generados por GitHub Actions (`.github/workflows/lienzo-desktop.yml`)
 - 🟡 Arrastrar archivos desde el escritorio en la app nativa (`dragDropEnabled: false` para usar el drop HTML5) — probado en navegador
+- ✅ v0.3: proyectos de vídeo con secciones (E2E paso 9; `tests/videoProject.test.ts`), editor de guion con «Llevar a sección» (E2E paso 10b), mosaico, tema blanco y tarjetas redondeadas, texto nítido al hacer zoom
+- 🟡 Reproducción de YouTube en ventana propia (escritorio) — compila; pendiente de probar en macOS
 
 ## Pendiente inmediato
+- ⬜ Sustituir la guía de storytelling por defecto por la del usuario cuando la comparta
 - ⬜ Previsualización de enlaces (metadatos) — ver ROADMAP v0.2
 - ⬜ Limpieza de archivos huérfanos
 - ⬜ Altura redimensionable

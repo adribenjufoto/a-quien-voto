@@ -48,7 +48,7 @@ export function Topbar() {
           <PanelLeftOpen size={15} />
         </IconButton>
       )}
-      <nav aria-label="Ruta" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
+      <nav aria-label="Ruta" className="flex min-w-0 flex-1 items-center gap-1.5 text-[14.5px]">
         {title && <span className="font-medium">{title}</span>}
         {crumbs.map((b, i) => {
           const last = i === crumbs.length - 1
@@ -99,9 +99,9 @@ export function Topbar() {
         </span>
       )}
       {view.kind === 'board' && <SaveStatus />}
-      <button onClick={() => app.setDialog('search')} className="flex h-8 items-center gap-2 rounded-none border border-rule px-2.5 text-[12px] text-ink-3 transition-colors hover:border-rule-2 hover:text-ink">
+      <button onClick={() => app.setDialog('search')} className="flex h-8 items-center gap-2 rounded-none border border-rule px-2.5 text-[13.5px] text-ink-3 transition-colors hover:border-rule-2 hover:text-ink">
         <Search size={13} /> Buscar
-        <span className="font-mono text-[10px]">{mod}K</span>
+        <span className="font-sans tabular-nums text-[11.5px]">{mod}K</span>
       </button>
       <IconButton label="Atajos de teclado (?)" onClick={() => app.setDialog('shortcuts')}>
         <Keyboard size={15} />

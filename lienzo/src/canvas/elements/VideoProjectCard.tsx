@@ -26,7 +26,7 @@ export function StatusPill({ status, onPick }: { status: VideoStatus; onPick?: (
           })),
         )
       }}
-      className="inline-flex h-7 items-center gap-2 rounded-none bg-ink px-3 text-[11.5px] font-medium text-paper transition-opacity enabled:hover:opacity-85"
+      className="inline-flex h-7 items-center gap-2 rounded-full bg-ink px-3 text-[13px] font-medium text-paper transition-opacity enabled:hover:opacity-85"
     >
       <span className="h-2 w-2 rounded-none" style={{ background: m.hex }} />
       {m.label}
@@ -65,7 +65,7 @@ export function VideoProjectCard({ el }: CardProps<'videoProject'>) {
           <img src={url} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       )}
-      {d.hooks[0] && <div className="mx-3.5 mt-3 border-l border-ink pl-2.5 text-[12.5px] leading-snug font-medium tracking-[-0.01em] text-ink-2">“{d.hooks[0]}”</div>}
+      {d.hooks[0] && <div className="mx-3.5 mt-3 border-l border-ink pl-2.5 text-[14px] leading-snug font-medium tracking-[-0.01em] text-ink-2">“{d.hooks[0]}”</div>}
       {/* Production stage ruler: 8 ticks, filled up to the current status */}
       <div className="mx-3.5 mt-4 flex gap-[3px]">
         {VIDEO_STATUSES.map((s, i) => (
@@ -82,7 +82,7 @@ export function VideoProjectCard({ el }: CardProps<'videoProject'>) {
         {d.links.length > 0 && <span className="meta">{d.links.length} refs.</span>}
       </div>
       <div className="mt-3 flex items-end justify-between gap-2 border-t border-rule px-3.5 py-2.5">
-        <span className="text-[11px] leading-tight font-medium">
+        <span className="text-[12.5px] leading-tight font-medium">
           <span className="block text-ink-3">Publicación</span>
           {formatPublish(d.publishDate) ?? 'Sin fecha'}
         </span>
