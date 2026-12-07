@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutDashboard, Plus } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, GripVertical, LayoutDashboard, Plus } from 'lucide-react'
 import { useApp } from '../store/appStore'
 import { STATUS_META } from '../model/factory'
 import { VIDEO_STATUSES, type VideoStatus } from '../model/types'
 import { useAssetUrl } from '../lib/hooks'
 import { Button, Empty, Modal, cx } from './ui'
-import { createSectionsFor, createVideoProject, sectionsOf, useVideoProjects, type VP } from '../youtube/project'
+import { PRIORITIES, byOrder, createSectionsFor, createVideoProject, priorityMeta, saveVideoOrder, sectionsOf, setVideoPriority, useVideoProjects, type VP } from '../youtube/project'
+import { useMenu } from './ContextMenu'
+import type { VideoPriority } from '../model/types'
 
 const DRAG = 'application/x-lienzo-video'
 
@@ -108,7 +110,24 @@ export function StudioView({ tab }: { tab: Tab }) {
 /** One row per video: what it is, where it is (phase ruler) and a door to each section. */
 function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
   const boards = useApp((s) => s.boards)
-  const sorted = useMemo(() => [...items].sort((a, b) => VIDEO_STATUSES.indexOf(a.data.status) - VIDEO_STATUSES.indexOf(b.data.status) || b.updatedAt - a.updatedAt), [items])
+  const sorted = useMemo(() => [...items].sort(byOrder), [items])
+  const [filter, setFilter] = useState<VideoPriority | 'none' | 'all'>('all')
+  const [drag, setDrag] = useState<{ id: string; over: string | null; after: boolean } | null>(null)
+  const shown = filter === 'all' ? sorted : sorted.filter((v) => (filter === 'none' ? !v.data.priority : v.data.priority === filter))
+  const drop = () => {
+    if (!drag?.over || drag.over === drag.id) return setDrag(null)
+    const moving = sorted.find((v) => v.id === drag.id)!
+    const rest = sorted.filter((v) => v.id !== drag.id)
+    const at = rest.findIndex((v) => v.id === drag.over) + (drag.after ? 1 : 0)
+    rest.splice(at, 0, moving)
+    setDrag(null)
+    void saveVideoOrder(rest)
+  }
+  const sortByPriority = () => {
+    const rank = (v: VP) => (v.data.priority ? PRIORITIES.findIndex((p) => p.id === v.data.priority) : PRIORITIES.length)
+    void saveVideoOrder([...sorted].sort((a, b) => rank(a) - rank(b) || byOrder(a, b)))
+  }
+  const count = (f: VideoPriority | 'none') => sorted.filter((v) => (f === 'none' ? !v.data.priority : v.data.priority === f)).length
   if (!items.length)
     return (
       <div className="px-10">
@@ -122,18 +141,75 @@ function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
     )
   return (
     <div className="scroll-thin flex-1 overflow-y-auto px-10 pb-10" data-scrollable>
-      <p className="mb-6 max-w-2xl text-[15.5px] leading-relaxed text-ink-2">
-        Cada vídeo es un proyecto con sus propias secciones. La <strong>fase</strong> indica en qué punto está (de Idea a Publicado); cámbiala en la ficha del proyecto o arrastrándolo en «Por fase».
+      <p className="mb-5 max-w-2xl text-[15.5px] leading-relaxed text-ink-2">
+        Cada vídeo es un proyecto con sus propias secciones. Arrastra las ideas por el asa para ordenarlas y ponles una <strong>prioridad</strong> para saber cuándo hacer cada una. La <strong>fase</strong> indica en qué punto está.
       </p>
-      <div className="border-t border-ink">
-        {sorted.map((v, i) => {
+      <div className="mb-4 flex flex-wrap items-center gap-1.5">
+        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
+          Todas <span className="text-ink-3">{sorted.length}</span>
+        </FilterChip>
+        {PRIORITIES.map((p) => (
+          <FilterChip key={p.id} active={filter === p.id} onClick={() => setFilter(p.id)} title={p.hint}>
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.hex }} />
+            {p.label} <span className="text-ink-3">{count(p.id)}</span>
+          </FilterChip>
+        ))}
+        <FilterChip active={filter === 'none'} onClick={() => setFilter('none')}>
+          Sin prioridad <span className="text-ink-3">{count('none')}</span>
+        </FilterChip>
+        <button onClick={sortByPriority} className="ml-auto flex h-8 items-center gap-1.5 rounded-full px-3 text-[14px] text-ink-2 hover:bg-ink/[0.06] hover:text-ink" title="Pone primero las de «Ya», luego «Pronto»…">
+          <ArrowDownWideNarrow size={15} /> Ordenar por prioridad
+        </button>
+      </div>
+      <div className="border-t border-ink" onDragEnd={() => setDrag(null)}>
+        {!shown.length && <div className="py-8 text-[15px] text-ink-3">Ninguna idea con esta prioridad.</div>}
+        {shown.map((v) => {
+          const i = sorted.indexOf(v)
+          const pr = priorityMeta(v.data.priority)
+          const over = drag && drag.over === v.id && drag.id !== v.id
           const m = STATUS_META[v.data.status]
           const stage = VIDEO_STATUSES.indexOf(v.data.status)
           const root = v.data.boardId && boards[v.data.boardId] && !boards[v.data.boardId].trashedAt ? boards[v.data.boardId] : null
           const secs = root ? sectionsOf(boards, root.id) : []
           return (
-            <div key={v.id} className="fade-in grid grid-cols-[48px_minmax(0,1.4fr)_minmax(0,1fr)_auto] items-center gap-6 border-b border-rule py-4">
-              <span className="display text-[22px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+            <div
+              key={v.id}
+              data-testid="idea-row"
+              onDragOver={(e) => {
+                if (!drag) return
+                e.preventDefault()
+                const r = e.currentTarget.getBoundingClientRect()
+                const after = e.clientY > r.top + r.height / 2
+                if (drag.over !== v.id || drag.after !== after) setDrag({ ...drag, over: v.id, after })
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                drop()
+              }}
+              className={cx(
+                'relative grid grid-cols-[28px_40px_minmax(0,1.4fr)_minmax(0,1fr)_290px] items-center gap-5 border-b border-rule py-4 transition-opacity',
+                drag?.id === v.id && 'opacity-40',
+              )}
+            >
+              {over && <div className={cx('pointer-events-none absolute right-0 left-0 h-[2px] bg-signal', drag.after ? '-bottom-px' : '-top-px')} />}
+              <span
+                draggable
+                title="Arrastra para ordenar"
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move'
+                  e.dataTransfer.setData('text/plain', v.data.title)
+                  const row = e.currentTarget.parentElement!
+                  e.dataTransfer.setDragImage(row, 20, 20)
+                  setDrag({ id: v.id, over: null, after: false })
+                }}
+                className="flex h-10 cursor-grab items-center justify-center rounded-md text-ink-3 hover:bg-ink/[0.06] hover:text-ink active:cursor-grabbing"
+              >
+                <GripVertical size={16} />
+              </span>
+              <span className="relative flex items-center gap-2">
+                <span className="h-9 w-1.5 rounded-full" style={{ background: pr?.hex ?? 'var(--rule)' }} />
+                <span className="display text-[20px] text-ink-3">{String(i + 1).padStart(2, '0')}</span>
+              </span>
               <button onClick={() => openVideo(v)} className="group/pr min-w-0 text-left">
                 <div className="display flex items-center gap-2 text-[28px]">
                   <span className="truncate">{v.data.title || <span className="text-ink-3">Sin título</span>}</span>
@@ -148,7 +224,7 @@ function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
                         e.stopPropagation()
                         void useApp.getState().openBoard(s.id)
                       }}
-                      className="border border-rule px-2 py-0.5 text-[14px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                      className="rounded-full border border-rule px-2.5 py-0.5 text-[14px] text-ink-2 transition-colors hover:border-ink hover:text-ink"
                     >
                       {s.title}
                     </span>
@@ -174,7 +250,8 @@ function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
                 </div>
                 <div className="meta mt-1.5">{v.data.publishDate ? `Publicación: ${new Date(`${v.data.publishDate}T12:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Sin fecha de publicación'}</div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex items-center justify-end gap-1.5">
+                <PriorityPicker v={v} />
                 {root ? (
                   <Button variant="outline" onClick={() => void useApp.getState().openBoard(root.id)}>
                     Abrir proyecto
@@ -190,6 +267,46 @@ function Projects({ items, onNew }: { items: VP[]; onNew: () => void }) {
         })}
       </div>
     </div>
+  )
+}
+
+function FilterChip({ active, onClick, title, children }: { active: boolean; onClick: () => void; title?: string; children: React.ReactNode }) {
+  return (
+    <button
+      title={title}
+      onClick={onClick}
+      className={cx('flex h-8 items-center gap-1.5 rounded-full border px-3 text-[14px] transition-colors', active ? 'border-ink bg-ink text-paper' : 'border-rule text-ink-2 hover:border-ink hover:text-ink')}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Pill showing an idea's priority; click to change it. */
+export function PriorityPicker({ v }: { v: VP }) {
+  const pr = priorityMeta(v.data.priority)
+  return (
+    <button
+      title="Prioridad: cuándo hacer este vídeo"
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        useMenu.getState().open(r.left, r.bottom + 4, [
+          ...PRIORITIES.map((p) => ({
+            label: `${p.label} — ${p.hint}`,
+            icon: <span className="block h-3 w-3 rounded-full" style={{ background: p.hex }} />,
+            onSelect: () => void setVideoPriority(v, p.id),
+          })),
+          { kind: 'separator' as const },
+          { label: 'Sin prioridad', icon: <span className="block h-3 w-3 rounded-full border border-rule-2" />, onSelect: () => void setVideoPriority(v, null) },
+        ])
+      }}
+      className={cx('flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] whitespace-nowrap transition-colors', pr ? 'border-transparent text-ink' : 'border-rule text-ink-3 hover:border-ink hover:text-ink')}
+      style={pr ? { background: `${pr.hex}33` } : undefined}
+    >
+      <span className="h-2.5 w-2.5 rounded-full" style={{ background: pr?.hex ?? 'transparent', border: pr ? 'none' : '1px solid var(--rule-2)' }} />
+      {pr?.label ?? 'Prioridad'}
+      <ChevronDown size={13} className="opacity-60" />
+    </button>
   )
 }
 

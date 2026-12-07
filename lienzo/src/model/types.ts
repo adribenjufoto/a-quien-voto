@@ -27,6 +27,8 @@ export interface Board {
   role: BoardRole | null
 }
 
+export type VideoPriority = 'now' | 'soon' | 'later' | 'someday'
+
 export type BoardRole = 'video' | 'video:idea' | 'video:research' | 'video:script' | 'video:storyboard' | 'video:recording' | 'video:editing' | 'video:thumbnail'
 
 export type ElementType =
@@ -96,6 +98,10 @@ export interface ElementDataMap {
     links: LinkRef[]
     tasks: TodoItem[]
     boardId: string | null // optional linked workspace board
+    /** When to make it: ya, pronto, más adelante, algún día. */
+    priority?: VideoPriority | null
+    /** Manual position in the Studio's project list (lower first). */
+    order?: number
   }
   /** Long-form script: a free draft ("blank page") plus an ordered structure of sections. */
   script: {

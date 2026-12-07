@@ -9,6 +9,7 @@
 ### Corregido
 - Los vídeos ya no se ven en negro antes de reproducirlos: muestran su primer fotograma (también en macOS).
 
+- **Ideas ordenables y con prioridad** (Estudio → Proyectos): arrastra cada idea por el asa para ordenarlas y ponles prioridad — *Ya* (la siguiente), *Pronto* (corto plazo), *Más adelante* (medio plazo), *Algún día* (largo plazo). Filtros por prioridad y «Ordenar por prioridad». El orden y el color se reflejan en la carpeta «Vídeos» de la barra lateral.
 - Descarga fija de la última versión: https://github.com/adribenjufoto/a-quien-voto/releases/latest
 
 ## [0.3.0] — 2026-12-07
