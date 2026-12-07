@@ -77,10 +77,11 @@ export async function createSectionsFor(v: VP): Promise<string> {
 
 /** Priority scale for ideas: when to make them. `color` is an accent id (also used for the project board). */
 export const PRIORITIES: { id: VideoPriority; label: string; hint: string; color: string; hex: string }[] = [
-  { id: 'now', label: 'Ya', hint: 'La siguiente que hago', color: 'coral', hex: '#b4684a' },
-  { id: 'soon', label: 'Pronto', hint: 'Corto plazo · próximas semanas', color: 'sand', hex: '#d4b27f' },
-  { id: 'later', label: 'Más adelante', hint: 'Medio plazo · próximos meses', color: 'sage', hex: '#8b9a7c' },
-  { id: 'someday', label: 'Algún día', hint: 'Largo plazo · banco de ideas', color: 'violet', hex: '#8a85a3' },
+  { id: 'now', label: 'Ya', hint: 'La siguiente que hago', color: '#e5484d', hex: '#e5484d' },
+  { id: 'soon', label: 'Pronto', hint: 'Este mes', color: '#f2884b', hex: '#f2884b' },
+  { id: 'months', label: 'Próximos meses', hint: 'Corto-medio plazo', color: '#f2c230', hex: '#f2c230' },
+  { id: 'later', label: 'Más adelante', hint: 'Este año', color: '#46a758', hex: '#46a758' },
+  { id: 'someday', label: 'Algún día', hint: 'Largo plazo · banco de ideas', color: '#6cb8ec', hex: '#6cb8ec' },
 ]
 export const priorityMeta = (p: VideoPriority | null | undefined) => PRIORITIES.find((x) => x.id === p) ?? null
 
