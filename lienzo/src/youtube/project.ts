@@ -184,3 +184,27 @@ export async function saveTopOrder(entries: ({ kind: 'idea'; v: VP } | { kind: '
   for (const [i, e] of entries.entries()) if (e.kind === 'series' && e.s.sort !== i) await app.updateBoard(e.s.id, { sort: i })
   app.bump()
 }
+
+/** Deletes an idea: its project (with every section) goes to the bin, recoverable from there. */
+export async function deleteVideo(v: VP) {
+  const app = useApp.getState()
+  const rootId = v.data.boardId && app.boards[v.data.boardId] && !app.boards[v.data.boardId].trashedAt ? v.data.boardId : null
+  // the card lives inside its own project: trashing the project takes it along
+  const inside = rootId && (v.boardId === rootId || isDescendant(app.boards, v.boardId, rootId))
+  if (rootId) await app.trashBoard(rootId)
+  if (!inside) {
+    const board = useBoard.getState()
+    if (board.boardId === v.boardId && board.elements[v.id]) board.apply({ elements: { [v.id]: null } })
+    else await app.repo!.applyChanges({ deleteElements: [v.id] })
+  }
+  app.bump()
+}
+
+function isDescendant(boards: Record<string, Board>, id: string, ancestor: string) {
+  let b: Board | undefined = boards[id]
+  for (let g = 0; b && g < 64; g++) {
+    if (b.parentId === ancestor) return true
+    b = b.parentId ? boards[b.parentId] : undefined
+  }
+  return false
+}

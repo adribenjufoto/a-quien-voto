@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, GripVertical, Layers, LayoutDashboard, MoreHorizontal, Pencil, Plus, Ungroup } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, GripVertical, Layers, LayoutDashboard, MoreHorizontal, Pencil, Plus, Trash2, Ungroup } from 'lucide-react'
 import { useApp } from '../store/appStore'
 import { STATUS_META } from '../model/factory'
 import { VIDEO_STATUSES, type VideoStatus } from '../model/types'
@@ -10,6 +10,7 @@ import {
   createSectionsFor,
   createSeries,
   createVideoProject,
+  deleteVideo,
   dissolveSeries,
   moveToSeries,
   priorityMeta,
@@ -25,6 +26,7 @@ import {
   type VP,
 } from '../youtube/project'
 import { useMenu } from './ContextMenu'
+import { ask } from './Ask'
 import type { Board, VideoPriority } from '../model/types'
 
 const DRAG = 'application/x-lienzo-video'
@@ -421,6 +423,7 @@ function Projects({ items, onNew, onNewSeries, onNewInSeries }: { items: VP[]; o
                         { label: 'Abrir carpeta de la serie', icon: <ArrowUpRight size={14} />, onSelect: () => void useApp.getState().openBoard(s.id) },
                         { kind: 'separator' },
                         { label: 'Deshacer serie (los vídeos se quedan)', icon: <Ungroup size={14} />, onSelect: () => void dissolveSeries(s, eps) },
+                        { label: 'Eliminar serie y sus vídeos…', icon: <Trash2 size={14} />, danger: true, onSelect: () => void confirmDeleteSeries(s, eps.length) },
                       ])
                     }}
                     className="flex h-9 w-9 items-center justify-center rounded-full text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
@@ -461,11 +464,39 @@ function Projects({ items, onNew, onNewSeries, onNewInSeries }: { items: VP[]; o
 }
 
 async function renameSeries(s: Board) {
-  const title = window.prompt('Nombre de la serie', s.title)
-  if (title?.trim()) {
-    await useApp.getState().updateBoard(s.id, { title: title.trim() })
+  const title = await ask({ title: 'Cambiar nombre de la serie', confirmLabel: 'Guardar', input: { value: s.title, placeholder: 'Nombre de la serie' } })
+  if (title) {
+    await useApp.getState().updateBoard(s.id, { title })
     useApp.getState().bump()
   }
+}
+
+async function confirmDelete(v: VP, hasProject: boolean) {
+  const name = v.data.title || 'Sin título'
+  const ok = await ask({
+    title: `¿Eliminar «${name}»?`,
+    message: hasProject
+      ? 'La idea y todas sus secciones (guion, investigación, moodboards…) van a la Papelera. Puedes recuperarlas desde allí.'
+      : 'Se borra la ficha de esta idea.',
+    confirmLabel: 'Eliminar',
+    danger: true,
+  })
+  if (!ok) return
+  await deleteVideo(v)
+  useApp.getState().toast(hasProject ? `«${name}» está en la Papelera` : `«${name}» eliminada`)
+}
+
+async function confirmDeleteSeries(s: Board, n: number) {
+  const ok = await ask({
+    title: `¿Eliminar la serie «${s.title}»?`,
+    message: `La serie y sus ${n} ${n === 1 ? 'vídeo' : 'vídeos'} van a la Papelera. Si solo quieres quitar la agrupación y conservar los vídeos, usa «Deshacer serie».`,
+    confirmLabel: 'Eliminar serie',
+    danger: true,
+  })
+  if (!ok) return
+  await useApp.getState().trashBoard(s.id)
+  useApp.getState().bump()
+  useApp.getState().toast(`«${s.title}» está en la Papelera`)
 }
 
 /** One video: what it is, where it is (phase ruler) and a door to each section. */
@@ -497,10 +528,30 @@ function IdeaRow({
   const secs = root ? sectionsOf(boards, root.id) : []
   const pr = priorityMeta(v.data.priority)
   const inSeries = seriesOf(boards, v)
+  const openMenu = (x: number, y: number) =>
+    useMenu.getState().open(x, y, [
+              {
+                kind: 'submenu',
+                label: inSeries ? 'Mover a otra serie' : 'Añadir a una serie',
+                icon: <Layers size={14} />,
+                items: [
+                  ...series.filter((s) => s.id !== inSeries?.id).map((s) => ({ label: s.title || 'Serie sin título', onSelect: () => void moveToSeries(v, s.id, Date.now()) })),
+                  ...(series.length > (inSeries ? 1 : 0) ? [{ kind: 'separator' as const }] : []),
+                  { label: 'Nueva serie con este vídeo…', icon: <Plus size={14} />, onSelect: onNewSeries },
+                ],
+              },
+              ...(inSeries ? [{ label: `Sacar de «${inSeries.title}»`, icon: <Ungroup size={14} />, onSelect: () => void moveToSeries(v, null, -1) }] : []),
+              { kind: 'separator' as const },
+              { label: 'Eliminar idea…', icon: <Trash2 size={14} />, danger: true, onSelect: () => void confirmDelete(v, !!root) },
+    ])
   return (
     <div
       data-testid="idea-row"
       {...over}
+      onContextMenu={(e) => {
+        e.preventDefault()
+        openMenu(e.clientX, e.clientY)
+      }}
       className={cx(
         'relative grid items-center gap-5 py-4 transition-opacity',
         episode ? 'grid-cols-[28px_40px_minmax(0,1.4fr)_minmax(0,1fr)_330px] border-b border-rule/70 last:border-b-0' : 'grid-cols-[28px_40px_minmax(0,1.4fr)_minmax(0,1fr)_330px] border-b border-rule',
@@ -570,19 +621,7 @@ function IdeaRow({
           title="Más opciones"
           onClick={(ev) => {
             const r = ev.currentTarget.getBoundingClientRect()
-            useMenu.getState().open(r.right - 240, r.bottom + 4, [
-              {
-                kind: 'submenu',
-                label: inSeries ? 'Mover a otra serie' : 'Añadir a una serie',
-                icon: <Layers size={14} />,
-                items: [
-                  ...series.filter((s) => s.id !== inSeries?.id).map((s) => ({ label: s.title || 'Serie sin título', onSelect: () => void moveToSeries(v, s.id, Date.now()) })),
-                  ...(series.length > (inSeries ? 1 : 0) ? [{ kind: 'separator' as const }] : []),
-                  { label: 'Nueva serie con este vídeo…', icon: <Plus size={14} />, onSelect: onNewSeries },
-                ],
-              },
-              ...(inSeries ? [{ label: `Sacar de «${inSeries.title}»`, icon: <Ungroup size={14} />, onSelect: () => void moveToSeries(v, null, -1) }] : []),
-            ])
+            openMenu(r.right - 240, r.bottom + 4)
           }}
           className="flex h-9 w-9 items-center justify-center rounded-full text-ink-3 hover:bg-ink/[0.06] hover:text-ink"
         >

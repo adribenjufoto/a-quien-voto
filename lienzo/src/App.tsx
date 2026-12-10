@@ -11,6 +11,7 @@ import { ProjectDrawer } from './components/ProjectDrawer'
 import { ProjectBar } from './components/ProjectBar'
 import { ScriptView } from './components/ScriptView'
 import { DocView } from './components/DocView'
+import { AskHost } from './components/Ask'
 import { SearchDialog, SettingsDialog, ShortcutsDialog, TemplatesDialog } from './components/Dialogs'
 import { ContextMenuHost } from './components/ContextMenu'
 import { isTyping } from './canvas/shortcuts'
@@ -156,6 +157,7 @@ export default function App() {
       <ShortcutsDialog />
       <ContextMenuHost />
       <Toasts />
+      <AskHost />
     </div>
   )
 }

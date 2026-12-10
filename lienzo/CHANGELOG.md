@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] — 2026-12-10
+
+### Añadido
+- **Eliminar ideas** desde el Estudio: menú «⋯» o clic derecho en la idea → «Eliminar idea…». La idea y todas sus secciones van a la Papelera y se pueden restaurar.
+- **Eliminar una serie con sus vídeos** (menú «⋯» de la serie). «Deshacer serie» sigue quitando solo la agrupación.
+- Diálogos de confirmación propios de la app (el de cambiar el nombre de una serie ya no depende del navegador).
+
 ## [0.4.0] — 2026-12-07
 
 ### Añadido
